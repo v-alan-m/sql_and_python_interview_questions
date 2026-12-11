@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings', 'sets', 'arrays'],
         "title": "Vowel Counter",
         "subtitle": "Loops, Arrays / Lists, Sets",
         "description": "Count the number of vowels (a, e, i, o, u) in a given string. Ignore casing (e.g., both 'a' and 'A' count).",

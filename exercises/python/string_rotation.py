@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings'],
         "title": "String Rotation",
         "subtitle": "Logic / Problem Solving",
         "description": "Assume you have a method `isSubstring` which checks if one word is a substring of another. Given two strings, `s1` and `s2`, write code to check if `s2` is a rotation of `s1` using only one call to `isSubstring` (e.g., 'waterbottle' is a rotation of 'erbottlewat').",

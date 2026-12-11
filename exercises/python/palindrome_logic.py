@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings', 'two-pointers', 'arrays'],
         "title": "Palindrome Logic",
         "subtitle": "Loops, Arrays / Lists, Two Pointers",
         "description": "Given a string, verify if it is a palindrome. Consider only alphanumeric characters and ignore case (e.g., 'A man, a plan, a canal: Panama' is a palindrome).",

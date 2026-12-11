@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['senior'],
+        "tags": ['algorithms', 'sorting', 'python', 'heaps', 'priority-queue'],
         "title": "Heap Sort (6/10)",
         "subtitle": "Queues / Priority Queues, Loops, Arrays / Lists",
         "description": "Implement the Heap Sort algorithm. You are given a DataFrame with a single column 'numbers'. Sort the numbers in ascending order and return the result as a list.",

@@ -3,6 +3,8 @@ import numpy as np
 
 def get_exercise():
     return {
+        "levels": ['mid', 'senior'],
+        "tags": ['gaps-and-islands', 'cohort-analysis', 'window-functions', 'pipelines', 'sql', 'pandas'],
         "title": "Platform Engagement Streaks",
         "subtitle": "Gaps & Islands, Conditional Logic, Cohort Analysis",
         "description": "A streaming platform wants to understand user engagement patterns: 'Can you identify consecutive login streaks, classify users as active/churned/re-engaged, and build a retention cohort table?' This tests window functions, sessionization, and advanced aggregation — core skills for any mid-to-senior DE.",

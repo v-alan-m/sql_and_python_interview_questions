@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings'],
         "title": "Anagram Checker",
         "subtitle": "Loops",
         "description": "Check if two strings are anagrams of each other. Return True if they are, False otherwise. Ignore spaces and case.",

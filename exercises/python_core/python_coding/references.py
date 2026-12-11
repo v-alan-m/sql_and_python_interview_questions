@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry'],
+        "tags": ['python-core', 'python', 'mcq', 'memory', 'references'],
         "title": "Object References and Mutability",
         "subtitle": "references",
         "description": "Consider the following Python code:\nWhat will be the output of `print(sample1.get_data())`?",

@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry'],
+        "tags": ['python-core', 'python', 'mcq', 'decorators', 'functions'],
         "title": "Decorator Fundamentals",
         "subtitle": "decorators",
         "description": "Which of the given statements about Python decorators is true?",

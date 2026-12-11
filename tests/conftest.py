@@ -1,5 +1,6 @@
 import os
 import importlib.util
+import pandas as pd
 
 def get_exercise_modules(category_folder):
     """
@@ -42,7 +43,10 @@ def extract_test_cases(modules, mode="Python"):
     for exercise_key, module in modules:
         try:
             ex = module.get_exercise()
-            
+
+            if ex.get("render_mode") == "mcq":
+                continue
+
             # 1. Base test (Original feature)
             if mode in ex.get('allowed_modes', []):
                 sol_key = f"solution_{mode.lower()}"
@@ -54,13 +58,19 @@ def extract_test_cases(modules, mode="Python"):
                              "is_stage": False,
                              "data": ex["data"],
                              "solution_code": ex[sol_key],
-                             "table_name": ex.get("table_name", "df")
+                             "table_name": ex.get("table_name", "df"),
+                             "extra_tables": ex.get("extra_tables", {})
                          }
                      ))
             
             # 2. Stage tests (New feature)
             if "interview_stages" in ex:
+                 base_table_name = ex.get("table_name", "df")
                  for stage in ex["interview_stages"]:
+                     stage_extra_tables = dict(stage.get("extra_tables", ex.get("extra_tables", {})))
+                     stage_table_name = stage.get("table_name", base_table_name)
+                     if stage_table_name != base_table_name and isinstance(stage["data"], pd.DataFrame) and base_table_name not in stage_extra_tables:
+                         stage_extra_tables[base_table_name] = stage["data"]
                      if mode == "Python" and "solution_code" in stage:
                          test_cases.append((
                              exercise_key,
@@ -69,7 +79,9 @@ def extract_test_cases(modules, mode="Python"):
                                  "is_stage": True,
                                  "data": stage["data"],
                                  "solution_code": stage["solution_code"],
-                                 "expected_output": stage.get("expected_output", None)
+                                 "expected_output": stage.get("expected_output", None),
+                                 "table_name": stage_table_name,
+                                 "extra_tables": stage_extra_tables
                              }
                          ))
                      elif mode == "SQL" and "solution_sql" in stage:
@@ -81,7 +93,8 @@ def extract_test_cases(modules, mode="Python"):
                                  "data": stage["data"],
                                  "solution_code": stage["solution_sql"],
                                  "expected_output": stage.get("expected_output", None),
-                                 "table_name": ex.get("table_name", "df")
+                                 "table_name": stage_table_name,
+                                 "extra_tables": stage_extra_tables
                              }
                          ))
                          

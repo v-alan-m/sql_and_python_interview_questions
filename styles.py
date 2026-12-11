@@ -168,14 +168,36 @@ h1 {
     flex-direction: row-reverse !important;
     justify-content: space-between !important;
     align-items: center !important;
-    padding: 0px 14px !important;
+    padding: 10px 14px !important;
     border: 1px solid rgba(255, 255, 255, 0.1) !important;
     border-radius: 8px !important;
     background-color: #0E1117 !important; /* Match dropdown background */
     cursor: pointer !important;
     width: 100% !important;
-    height: 45px !important; /* Match dropdown height */
+    min-height: 45px !important; /* Match dropdown height for single-line options */
+    height: auto !important; /* Expand dynamically for multi-line options */
+    box-sizing: border-box !important;
     transition: all 0.2s ease !important;
+}
+
+/* Preserve symmetric top/bottom padding and clean wrapping for multi-line sidebar radio labels */
+[data-testid="stSidebar"] div[data-testid="stRadio"] [role="radiogroup"] label > div {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+[data-testid="stSidebar"] div[data-testid="stRadio"] [role="radiogroup"] label [data-testid="stMarkdownContainer"] {
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+[data-testid="stSidebar"] div[data-testid="stRadio"] [role="radiogroup"] label p {
+    margin: 0 !important;
+    line-height: 1.35 !important;
+    overflow-wrap: break-word !important;
+    word-break: break-word !important;
 }
 
 /* Hover state */
@@ -207,6 +229,7 @@ h1 {
     background-color: transparent;
     transition: all 0.2s ease;
     flex-shrink: 0;
+    margin-left: 12px !important;
 }
 
 /* Show tick in the custom box when selected */

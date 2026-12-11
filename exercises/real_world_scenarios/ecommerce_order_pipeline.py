@@ -18,6 +18,8 @@ def get_exercise():
     })
 
     return {
+        "levels": ['entry', 'mid', 'senior'],
+        "tags": ['safe-reruns', 'idempotency', 'deduplication', 'upsert-merge', 'joins', 'streaming-vs-batch', 'pipelines', 'sql', 'pandas'],
         "title": "E-Commerce Order Pipeline — Batch vs Stream",
         "subtitle": "Deduplication, JOINs, Dimensional Modeling, Late-Arriving Data",
         "description": "An e-commerce company processes millions of orders daily. The data engineering team must build a pipeline that deduplicates raw order events, builds fact/dimension tables for analytics, and handles late-arriving data and order status changes. \"Should this be a streaming pipeline or a batch pipeline? How would you handle duplicate events and late-arriving data?\"",

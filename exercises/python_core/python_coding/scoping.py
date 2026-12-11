@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry'],
+        "tags": ['python-core', 'python', 'mcq', 'scoping', 'closures'],
         "title": "Global Variable Scoping",
         "subtitle": "scoping",
         "description": "Which of the following is True about Python's `global` keyword?",

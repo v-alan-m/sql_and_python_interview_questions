@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'oop', 'metaclasses'],
         "title": "Metaclasses",
         "subtitle": "Metaclasses",
         "description": """Consider the following code utilizing a metaclass:\n\nWhat is the underlying mechanism that ensures `db1 is db2` evaluates to True?\n\n""",

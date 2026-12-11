@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'memory', 'garbage-collection'],
         "title": "Cyclic Garbage Collection",
         "subtitle": "garbage-collection",
         "description": "In Python, standard memory management relies heavily on reference counting. However, which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?",

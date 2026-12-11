@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid', 'senior'],
+        "tags": ['algorithms', 'sorting', 'python', 'de-algorithms', 'heaps', 'priority-queue'],
         "title": "Top K Elements Priority Queue (9/10)",
         "subtitle": "Queues / Priority Queues, Loops, Arrays / Lists",
         "description": "Given a large, unsorted stream of user login attempts (represented as a DataFrame column 'login_counts'), write a function to find the top K most active users without completely sorting the list. Return the result as a sorted descending list. Let K = 3.",

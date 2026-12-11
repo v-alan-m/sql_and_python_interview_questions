@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings', 'arrays'],
         "title": "Title Case Manual",
         "subtitle": "Loops, Arrays / Lists",
         "description": "Convert a string to title case manually (capitalize the first letter of each word and lowercase the rest) WITHOUT using Python's built-in `.title()` method. Handle multiple spaces by preserving them.",

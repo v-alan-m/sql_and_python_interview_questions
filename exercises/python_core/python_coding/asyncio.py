@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'concurrency', 'asyncio'],
         "title": "Asyncio Execution Model",
         "subtitle": "asyncio",
         "description": "Consider an asynchronous Python script handling API requests using asyncio. When the interpreter encounters an `await` expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?",

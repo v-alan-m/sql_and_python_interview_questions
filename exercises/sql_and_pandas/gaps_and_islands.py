@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid', 'senior'],
+        "tags": ['gaps-and-islands', 'window-functions', 'cte', 'sessionization', 'sql', 'pandas'],
         "title": "Gaps and Islands",
         "subtitle": "Window Functions, GROUP BY, Common Table Expressions (CTEs), Pandas Aggregation",
         "description": "The 'Gaps and Islands' problem involves grouping sequential dates or numbers together into 'islands' and treating non-sequential breaks as 'gaps'. Given a sequence of dates where a user was active, find the start and end date for each continuous streak of activity.",

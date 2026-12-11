@@ -14,6 +14,8 @@ def get_exercise():
     })
 
     return {
+        "levels": ['mid', 'senior'],
+        "tags": ['data-quality', 'anomaly-detection', 'window-functions', 'pipelines', 'sql', 'pandas'],
         "title": "Data Quality & Pipeline Monitoring",
         "subtitle": "Defensive Engineering, Anomaly Detection, Rolling Stats",
         "description": "A data platform team discovers that dashboards are showing incorrect numbers. Investigation reveals data quality issues in upstream pipelines: \"Can you build automated data quality checks and a pipeline monitoring summary?\" This tests defensive engineering, anomaly detection, and operational awareness — what separates mid-level from senior DEs.",

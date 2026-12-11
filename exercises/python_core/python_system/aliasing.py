@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'memory', 'references'],
         "title": "Understanding Object Aliasing",
         "subtitle": "aliasing",
         "description": "Consider the following Python code:\n\nWhat will be the output of `print(sample1.get_data())`?",

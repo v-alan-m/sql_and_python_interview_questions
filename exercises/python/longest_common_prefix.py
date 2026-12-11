@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings', 'arrays'],
         "title": "Longest Common Prefix",
         "subtitle": "Loops, Arrays / Lists",
         "description": "Given a dataset where each row contains a list of words, find the longest common prefix string amongst the array of strings. If there is no common prefix, return an empty string.",

@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'comprehensions', 'hash-maps', 'data-structures'],
         "title": "Dictionary Comprehensions",
         "subtitle": "comprehensions",
         "description": "What is the content of new_dict after this dictionary comprehension runs?",

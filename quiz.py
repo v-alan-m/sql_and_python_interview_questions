@@ -1,7 +1,110 @@
+import html
 import streamlit as st
 import time
 from ui_components import render_exercise
 from core import ExerciseManager
+
+
+DEFAULT_QUIZ_COLUMNS = 5
+
+
+def _build_sub_topic_metadata(ex_manager: ExerciseManager):
+    """Return display names and canonical ordering for sub-topics from ExerciseManager."""
+    sub_topic_map = {}
+    sub_topic_order = {}
+    order_idx = 0
+    for mapping in (ex_manager.sub_options, ex_manager.level_options, ex_manager.de_level_options):
+        for label, folder in mapping.items():
+            sub_topic_map[folder] = label
+            if folder not in sub_topic_order:
+                sub_topic_order[folder] = order_idx
+                order_idx += 1
+    return sub_topic_map, sub_topic_order
+
+
+def estimate_section_height(sub_sections) -> float:
+    """Estimate relative vertical height of a category section in checkbox-row units."""
+    height = 1.6  # Top-level h3 heading
+    for sub in sub_sections:
+        if sub["sub_title"] is not None:
+            height += 0.9  # Sub-topic h4 heading
+        height += len(sub["exercises"])
+    return height
+
+
+def build_quiz_sections(ex_manager: ExerciseManager, filtered_exercises: dict) -> list:
+    """Group filtered exercises into ordered, self-contained category sections."""
+    categories = list(ex_manager.category_options.values())
+    display_category_map = {v: k for k, v in ex_manager.category_options.items()}
+    sub_topic_map, sub_topic_order = _build_sub_topic_metadata(ex_manager)
+
+    topics = {cat: {} for cat in categories}
+    for key in filtered_exercises:
+        parts = key.split(" > ")
+        top_level = parts[0]
+        name = parts[-1]
+        if top_level in topics:
+            sub_topic = parts[1] if len(parts) > 2 else "General"
+            topics[top_level].setdefault(sub_topic, []).append((key, name))
+        else:
+            topics.setdefault("General", {}).setdefault("General", []).append((key, name))
+
+    sections = []
+    for topic, sub_topics in topics.items():
+        if not any(sub_topics.values()):
+            continue
+
+        ordered_sub_keys = sorted(
+            sub_topics.keys(),
+            key=lambda s: (sub_topic_order.get(s, len(sub_topic_order)), s),
+        )
+        sub_sections = []
+        for sub_topic in ordered_sub_keys:
+            exercises = sub_topics[sub_topic]
+            if not exercises:
+                continue
+            show_sub_title = sub_topic != "General" or len(sub_topics) > 1
+            sub_title = (
+                sub_topic_map.get(sub_topic, sub_topic.replace("_", " ").title())
+                if show_sub_title
+                else None
+            )
+            sub_sections.append({
+                "sub_topic": sub_topic,
+                "sub_title": sub_title,
+                "exercises": sorted(exercises, key=lambda x: x[1]),
+            })
+
+        sections.append({
+            "topic": topic,
+            "title": display_category_map.get(topic, topic.replace("_", " ").title()),
+            "sub_sections": sub_sections,
+            "estimated_height": estimate_section_height(sub_sections),
+        })
+
+    return sections
+
+
+def pack_sections_into_columns(sections: list, max_columns: int = DEFAULT_QUIZ_COLUMNS, section_gap: float = 1.0) -> list:
+    """
+    Distribute sections across up to `max_columns` columns using shortest-column-first
+    while iterating in `sections` order (preserving core.py category order).
+    """
+    if not sections:
+        return []
+
+    num_cols = min(max_columns, len(sections))
+    columns = [[] for _ in range(num_cols)]
+    col_heights = [0.0] * num_cols
+
+    for section in sections:
+        target_col = min(range(num_cols), key=lambda idx: col_heights[idx])
+        if columns[target_col]:
+            col_heights[target_col] += section_gap
+        columns[target_col].append(section)
+        col_heights[target_col] += section["estimated_height"]
+
+    return columns
 
 class QuizApp:
     def __init__(self, ex_manager: ExerciseManager):
@@ -97,7 +200,11 @@ class QuizApp:
                 st.session_state.last_preset = selected_preset
                 exercises = presets[selected_preset].get("exercises", [])
                 st.session_state.selected_quiz_exercises = exercises
-                st.session_state.quiz_duration = presets[selected_preset].get("duration", 10)
+                preset_duration = presets[selected_preset].get("duration", 10)
+                if not isinstance(preset_duration, int) or preset_duration < 1:
+                    preset_duration = 10
+                st.session_state.quiz_duration = preset_duration
+                st.session_state["quiz_duration_input"] = preset_duration
                 
                 # Explicitly sync checkbox states
                 for key in self.ex_manager.exercises.keys():
@@ -150,11 +257,12 @@ class QuizApp:
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
             border-radius: 8px !important;
             background-color: #0E1117 !important;
-            padding: 0px 14px !important;
+            padding: 8px 14px !important;
             transition: all 0.2s ease !important;
             margin-bottom: 8px !important;
             cursor: pointer !important;
-            height: 45px !important;
+            min-height: 45px !important;
+            height: auto !important;
             display: flex !important;
             align-items: center !important;
         }
@@ -168,8 +276,46 @@ class QuizApp:
             justify-content: space-between !important;
             align-items: center !important;
             width: 100% !important;
-            height: 100% !important;
+            min-height: 27px !important;
             cursor: pointer !important;
+        }
+        div[data-testid="stCheckbox"] label > * {
+            min-width: 0 !important;
+        }
+        div[data-testid="stCheckbox"] label p,
+        div[data-testid="stCheckbox"] label span {
+            overflow-wrap: anywhere !important;
+            word-break: break-word !important;
+            line-height: 1.3 !important;
+            margin: 0 !important;
+        }
+        /* Modular quiz section and sub-topic headings with uniform inter-section spacing */
+        .quiz-section-title {
+            color: rgba(255, 255, 255, 0.9) !important;
+            font-size: 1.3rem !important;
+            font-weight: 600 !important;
+            line-height: 1.3 !important;
+            padding: 0 !important;
+            margin: 0 0 8px 0 !important;
+        }
+        .quiz-section-title--first {
+            margin-top: 48px !important;
+        }
+        .quiz-section-title--stacked {
+            margin-top: 28px !important;
+        }
+        .quiz-filter-divider {
+            border: none !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+            margin: 24px 0 8px 0 !important;
+        }
+        .quiz-subtopic-title {
+            color: rgba(255, 255, 255, 0.6) !important;
+            font-size: 0.95rem !important;
+            font-weight: 400 !important;
+            line-height: 1.3 !important;
+            padding: 0 !important;
+            margin: 12px 0 4px 0 !important;
         }
         /* Hide default checkbox visual */
         div[data-testid="stCheckbox"] label > span:first-child,
@@ -208,64 +354,112 @@ class QuizApp:
         </style>
         """, unsafe_allow_html=True)
         
-        # Group exercises by top-level category and sub-topic
-        categories = list(self.ex_manager.category_options.values())
-        display_category_map = {v: k for k, v in self.ex_manager.category_options.items()}
-        
-        sub_topic_map = {}
-        for k, v in self.ex_manager.sub_options.items():
-            sub_topic_map[v] = k
-        for k, v in self.ex_manager.level_options.items():
-            sub_topic_map[v] = k
-
-        topics = {cat: {} for cat in categories}
-        for key, ex in self.ex_manager.exercises.items():
-            parts = key.split(" > ")
-            top_level = parts[0]
-            if top_level in topics:
-                sub_topic = parts[1] if len(parts) > 2 else "General"
-                name = parts[-1]
-                if sub_topic not in topics[top_level]:
-                    topics[top_level][sub_topic] = []
-                topics[top_level][sub_topic].append((key, name))
-            else:
-                if "General" not in topics:
-                    topics["General"] = {"General": []}
-                name = parts[-1]
-                topics["General"]["General"].append((key, name))
-
         if 'selected_quiz_exercises' not in st.session_state:
             st.session_state.selected_quiz_exercises = []
 
-        # Duration Input at the top
+        # Single-row Search, Filters & Duration bar
         default_duration = st.session_state.get('quiz_duration', 10)
-        if not isinstance(default_duration, int):
+        if not isinstance(default_duration, int) or default_duration < 1:
             default_duration = 10
-        quiz_duration = st.number_input("Quiz Duration (minutes)", min_value=1, value=default_duration, step=1, key="quiz_duration_input")
+        if (
+            "quiz_duration_input" not in st.session_state
+            or not isinstance(st.session_state["quiz_duration_input"], int)
+            or st.session_state["quiz_duration_input"] < 1
+        ):
+            st.session_state["quiz_duration_input"] = default_duration
 
-        st.write("Select the exercises you want to include in your quiz session:")
+        filter_col_widths = [2.2, 2.0, 1.1, 1.1, 1.0]
+        c_search, c_tags, c_level, c_format, c_duration = st.columns(filter_col_widths)
+        with c_search:
+            search_query = st.text_input(
+                "Search Topics / Keywords (comma-separated for OR):",
+                placeholder="e.g. left join, parquet, tdd, safe reruns",
+                key="quiz_search_query"
+            )
+        with c_tags:
+            selected_tags = st.multiselect(
+                "Filter by Tags (matches any):",
+                options=self.ex_manager.get_all_tags(),
+                key="quiz_filter_tags"
+            )
+        with c_level:
+            selected_levels = st.multiselect(
+                "Filter by Level:",
+                options=["Entry", "Mid", "Senior"],
+                key="quiz_filter_levels"
+            )
+        with c_format:
+            selected_modes = st.multiselect(
+                "Filter by Format:",
+                options=["SQL", "Python", "MCQ"],
+                key="quiz_filter_modes"
+            )
+        with c_duration:
+            quiz_duration = st.number_input(
+                "Quiz Duration (minutes)",
+                min_value=1,
+                step=1,
+                key="quiz_duration_input"
+            )
 
-        # Create columns based on the number of topics (excluding empty ones)
-        active_topics = {k: v for k, v in topics.items() if any(v.values())}
-        cols = st.columns(len(active_topics))
-        
-        selected = []
-        for i, (topic, sub_topics) in enumerate(active_topics.items()):
-            with cols[i]:
-                title = display_category_map.get(topic, topic.replace("_", " ").title())
-                st.markdown(f"<h3 style='color: rgba(255,255,255,0.9); margin-top: 20px; font-size: 1.4rem; font-weight: 600;'>{title}</h3>", unsafe_allow_html=True)
-                
-                for sub_topic, exercises in sub_topics.items():
-                    if sub_topic != "General" or len(sub_topics) > 1:
-                        sub_title = sub_topic_map.get(sub_topic, sub_topic.replace("_", " ").title())
-                        st.markdown(f"<h4 style='color: rgba(255,255,255,0.6); margin-top: 10px; font-size: 1.0rem; font-weight: 400;'>{sub_title}</h4>", unsafe_allow_html=True)
-                    
-                    for key, name in sorted(exercises, key=lambda x: x[1]):
-                        is_checked = key in st.session_state.selected_quiz_exercises
-                        if st.checkbox(name, value=is_checked, key=f"chk_{key}"):
-                            selected.append(key)
-        
-        st.session_state.selected_quiz_exercises = selected
+        filtered_exercises = self.ex_manager.search_exercises(
+            query=search_query,
+            tags=selected_tags,
+            levels=[lvl.lower() for lvl in selected_levels],
+            modes=selected_modes,
+        )
+
+        # Bulk selection controls + status indicator (aligned to the exact column widths above)
+        act_col1, _act_spacer, act_col2, act_col3, act_col4 = st.columns(filter_col_widths)
+        with act_col1:
+            st.caption(
+                f"Showing **{len(filtered_exercises)}** of **{len(self.ex_manager.exercises)}** exercises "
+                f"· **{len(st.session_state.selected_quiz_exercises)}** selected"
+            )
+        with act_col2:
+            if st.button("Select All Filtered", use_container_width=True, key="select_filtered_btn", disabled=not filtered_exercises):
+                updated = set(st.session_state.selected_quiz_exercises)
+                for key in filtered_exercises.keys():
+                    updated.add(key)
+                    st.session_state[f"chk_{key}"] = True
+                st.session_state.selected_quiz_exercises = sorted(updated)
+                st.rerun()
+        with act_col3:
+            if st.button("Deselect Filtered", use_container_width=True, key="deselect_filtered_btn", disabled=not filtered_exercises):
+                updated = set(st.session_state.selected_quiz_exercises)
+                for key in filtered_exercises.keys():
+                    updated.discard(key)
+                    st.session_state[f"chk_{key}"] = False
+                st.session_state.selected_quiz_exercises = sorted(updated)
+                st.rerun()
+        with act_col4:
+            if st.button("Clear All", use_container_width=True, key="clear_all_selected_btn", disabled=not st.session_state.selected_quiz_exercises):
+                for key in self.ex_manager.exercises.keys():
+                    st.session_state[f"chk_{key}"] = False
+                st.session_state.selected_quiz_exercises = []
+                st.rerun()
+
+        st.markdown('<hr class="quiz-filter-divider" />', unsafe_allow_html=True)
+
+        # Group filtered exercises into modular sections and pack into up to 5 balanced columns
+        sections = build_quiz_sections(self.ex_manager, filtered_exercises)
+        selected_set = set(st.session_state.selected_quiz_exercises)
+
+        if not sections:
+            st.info("No exercises match the current filters. Try clearing a filter or broadening your search.")
+        else:
+            packed_columns = pack_sections_into_columns(sections, max_columns=DEFAULT_QUIZ_COLUMNS)
+            cols = st.columns(len(packed_columns))
+            for col, col_sections in zip(cols, packed_columns):
+                with col:
+                    for section_idx, section in enumerate(col_sections):
+                        self._render_topic_section(
+                            section,
+                            selected_set,
+                            is_first_in_column=(section_idx == 0),
+                        )
+
+        st.session_state.selected_quiz_exercises = sorted(selected_set)
 
         st.divider()
         
@@ -283,6 +477,32 @@ class QuizApp:
                     st.session_state.quiz_current_index = 0
                     st.rerun()
             st.markdown('</div>', unsafe_allow_html=True)
+
+    def _render_topic_section(self, section: dict, selected_set: set, is_first_in_column: bool):
+        """Render a single category section (heading, sub-topics, and exercise checkboxes)."""
+        spacing_cls = "quiz-section-title--first" if is_first_in_column else "quiz-section-title--stacked"
+        title_html = html.escape(section["title"])
+        st.markdown(
+            f"<h3 class='quiz-section-title {spacing_cls}'>{title_html}</h3>",
+            unsafe_allow_html=True,
+        )
+
+        for sub in section["sub_sections"]:
+            if sub["sub_title"] is not None:
+                sub_title_html = html.escape(sub["sub_title"])
+                st.markdown(
+                    f"<h4 class='quiz-subtopic-title'>{sub_title_html}</h4>",
+                    unsafe_allow_html=True,
+                )
+
+            for key, name in sub["exercises"]:
+                chk_key = f"chk_{key}"
+                if chk_key not in st.session_state:
+                    st.session_state[chk_key] = key in selected_set
+                if st.checkbox(name, key=chk_key):
+                    selected_set.add(key)
+                else:
+                    selected_set.discard(key)
 
     def render_execution_screen(self):
         exercises = st.session_state.selected_quiz_exercises

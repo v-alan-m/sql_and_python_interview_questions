@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'built-ins', 'python-internals'],
         "title": "Built Ins",
         "subtitle": "Built Ins",
         "description": """What does the following print function call output to the console?\n\n""",

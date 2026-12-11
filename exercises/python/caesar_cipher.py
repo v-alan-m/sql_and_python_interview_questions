@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings', 'arrays'],
         "title": "Caesar Cipher",
         "subtitle": "Loops, Arrays / Lists",
         "description": "Implement a Caesar cipher that shifts every alphabet character in a string by a given integer offset. The shift should wrap around the alphabet (e.g., shifting 'z' by 1 gives 'a'). Preserve the case of the characters and leave non-alphabet characters unchanged.",

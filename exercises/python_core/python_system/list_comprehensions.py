@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'comprehensions', 'data-structures'],
         "title": "List Comprehensions and Filtering",
         "subtitle": "comprehensions",
         "description": "Given a list of dictionaries representing student records, how can you extract the names of students who scored above 90 in their mathematics exam?",

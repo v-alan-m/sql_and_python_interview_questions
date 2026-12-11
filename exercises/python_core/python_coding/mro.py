@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['senior'],
+        "tags": ['python-core', 'python', 'mcq', 'oop', 'inheritance'],
         "title": "Multiple Inheritance and MRO",
         "subtitle": "mro",
         "description": "Consider the following Python code demonstrating multiple inheritance:\n\nWhat is the output printed to the console?",

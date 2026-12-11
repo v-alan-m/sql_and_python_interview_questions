@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['senior'],
+        "tags": ['algorithms', 'sorting', 'python'],
         "title": "Radix Sort (1/10)",
         "subtitle": "Loops, Arrays / Lists",
         "description": "Implement the Radix Sort algorithm for positive integers. You are given a DataFrame with a single column 'numbers'. Sort the numbers in ascending order and return the result as a list.",

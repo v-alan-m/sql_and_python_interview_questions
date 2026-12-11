@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'closures', 'scoping', 'functions'],
         "title": "Lexical Scoping and Closures",
         "subtitle": "closures",
         "description": "Consider the following Python code:\nWhat will be the value of the result after executing the above code?",

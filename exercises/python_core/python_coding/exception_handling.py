@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'exceptions', 'control-flow'],
         "title": "Exception Handling and the Finally Block",
         "subtitle": "exception-handling",
         "description": "What will be the output of the following function call?",

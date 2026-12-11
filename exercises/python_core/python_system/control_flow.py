@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'control-flow'],
         "title": "Control Flow and State Tracking",
         "subtitle": "control-flow",
         "description": "What will be the output of the following Python code?",

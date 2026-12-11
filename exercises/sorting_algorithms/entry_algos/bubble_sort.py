@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry'],
+        "tags": ['algorithms', 'sorting', 'python'],
         "title": "Bubble Sort (1/10)",
         "subtitle": "Loops, Arrays / Lists",
         "description": "Implement the Bubble Sort algorithm. You are given a DataFrame with a single column 'numbers' containing unsorted integers. Sort the list in ascending order and return a new list.",

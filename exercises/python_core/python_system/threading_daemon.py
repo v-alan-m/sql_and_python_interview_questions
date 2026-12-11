@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'concurrency', 'threading'],
         "title": "Daemon Threads",
         "subtitle": "threading",
         "description": "In Python's threading module, what is the primary consequence of setting a thread as a \"daemon\" thread?",

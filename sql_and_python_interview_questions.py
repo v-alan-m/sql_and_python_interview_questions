@@ -66,6 +66,11 @@ if st.session_state.app_mode == 'normal':
         selected_sub = st.sidebar.selectbox("Select Topic:", list(ex_manager.sub_options.keys()))
         folder_prefix = f"python_core > {ex_manager.sub_options[selected_sub]} > "
 
+    if selected_category in ("DE Architecture & Formats (MCQ)", "DE Python Engineering"):
+        selected_de_level = st.sidebar.selectbox("Select Level:", list(ex_manager.de_level_options.keys()))
+        cat_folder = ex_manager.category_options[selected_category]
+        folder_prefix = f"{cat_folder} > {ex_manager.de_level_options[selected_de_level]} > "
+
     if not exercises:
         st.sidebar.warning("No exercises found in /exercises folder!")
         selected_key = None

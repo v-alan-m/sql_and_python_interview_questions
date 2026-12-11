@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'iterators', 'generators'],
         "title": "Custom Iterators and the Iteration Protocol",
         "subtitle": "iterators",
         "description": "Consider the following Python code:\n\nWhat will be the value of the result after executing the above code?",

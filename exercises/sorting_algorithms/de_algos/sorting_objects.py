@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid', 'senior'],
+        "tags": ['algorithms', 'sorting', 'python', 'de-algorithms'],
         "title": "Sorting Objects/Dictionaries (10/10)",
         "subtitle": "Arrays / Lists",
         "description": "You are given a DataFrame column 'user_records' containing Python dictionaries. Sort this list of JSON-like objects FIRST by 'department' in ascending alphabetical order, and THEN by 'salary' in descending order. Return the sorted list.",

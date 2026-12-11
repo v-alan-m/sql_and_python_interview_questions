@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings', 'hash-maps'],
         "title": "Roman to Int",
         "subtitle": "Loops, Hash Maps / Dictionaries",
         "description": "Convert a Roman numeral string to an integer. Roman numerals are standard (I, V, X, L, C, D, M). Subtraction rules apply (e.g., IX is 9, XL is 40).",

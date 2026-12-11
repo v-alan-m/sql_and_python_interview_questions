@@ -15,6 +15,8 @@ def get_exercise():
     })
 
     return {
+        "levels": ['entry', 'mid', 'senior'],
+        "tags": ['data-modeling', 'star-schema', 'scd-type-2', 'joins', 'pipelines', 'sql', 'pandas'],
         "title": "Revenue Data Warehouse — Star Schema Design",
         "subtitle": "Dimensional modeling basics, surrogate keys, star schema JOINs, derived metrics, SCD Type 2",
         "description": "A retail company asks: 'Design a star schema data warehouse for our sales data. Build dimension tables, a fact table, compute KPIs, and handle product price changes over time.' This tests dimensional modeling, multi-table JOINs, aggregation KPIs, and Slowly Changing Dimension (SCD) Type 2.",

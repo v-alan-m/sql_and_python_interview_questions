@@ -1,0 +1,2022 @@
+{
+  "de_architecture > entry_de > format_tradeoffs_basics": {
+    "title": "Format Trade-offs: CSV vs. JSON vs. Parquet",
+    "category": "DE Architecture & Formats (MCQ)",
+    "sub_topic": "Entry Level",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "file-formats",
+      "format-tradeoffs",
+      "parquet",
+      "csv-json",
+      "compression",
+      "architecture"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "de_architecture > mid_de > format_tradeoffs_analytics_and_streaming": {
+    "title": "Format Trade-offs: Avro vs. Parquet, Partitioning & Schema Evolution",
+    "category": "DE Architecture & Formats (MCQ)",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "file-formats",
+      "format-tradeoffs",
+      "avro",
+      "parquet",
+      "partitioning",
+      "schema-evolution",
+      "small-files",
+      "architecture"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "de_architecture > senior_de > format_tradeoffs_lakehouse_architecture": {
+    "title": "Format Trade-offs: Lakehouse Tables (Iceberg/Delta), ACID & Layout",
+    "category": "DE Architecture & Formats (MCQ)",
+    "sub_topic": "Senior Level",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "file-formats",
+      "format-tradeoffs",
+      "lakehouse",
+      "iceberg-delta",
+      "safe-reruns",
+      "acid",
+      "clustering",
+      "architecture"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "de_python_engineering > entry_de > tdd_refactor_pure_functions": {
+    "title": "TDD Refactoring: Pure & Deterministic Functions",
+    "category": "DE Python Engineering",
+    "sub_topic": "Entry Level",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "tdd",
+      "refactoring",
+      "testing",
+      "pure-functions",
+      "dependency-injection",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "de_python_engineering > mid_de > idempotent_python_etl_patterns": {
+    "title": "Safe Re-runs in Python ETL: Hashing, Checkpoints & Backfills",
+    "category": "DE Python Engineering",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "safe-reruns",
+      "idempotency",
+      "backfills",
+      "watermarks",
+      "hashing",
+      "python",
+      "pipelines"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "de_python_engineering > mid_de > tdd_refactor_pipeline_contracts": {
+    "title": "TDD Refactoring: Modular Pipelines & Data Contracts",
+    "category": "DE Python Engineering",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "tdd",
+      "refactoring",
+      "testing",
+      "data-contracts",
+      "dead-letter-queue",
+      "pandas",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "de_python_engineering > senior_de > tdd_refactor_legacy_etl_architecture": {
+    "title": "TDD Refactoring: Legacy ETL, Adapters & Vectorization",
+    "category": "DE Python Engineering",
+    "sub_topic": "Senior Level",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "tdd",
+      "refactoring",
+      "testing",
+      "characterization-tests",
+      "dependency-injection",
+      "vectorization",
+      "pandas",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "python > anagram_checker": {
+    "title": "Anagram Checker",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > caesar_cipher": {
+    "title": "Caesar Cipher",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  },
+  "python > first_unique_character": {
+    "title": "First Unique Character",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "hash-maps",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  },
+  "python > isomorphic_strings": {
+    "title": "Isomorphic Strings",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "hash-maps",
+      "sets"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  },
+  "python > keyboard_row": {
+    "title": "Keyboard Row",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "sets",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > last_word_length": {
+    "title": "Last Word Length",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > longest_common_prefix": {
+    "title": "Longest Common Prefix",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > palindrome_logic": {
+    "title": "Palindrome Logic",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "two-pointers",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > permutations": {
+    "title": "Permutations",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "sets",
+      "recursion",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > pig_latin_mutation": {
+    "title": "Pig Latin Mutation",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "sets",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > remove_duplicates": {
+    "title": "Remove Duplicates",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "two-pointers",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > reverse_words": {
+    "title": "Reverse Words",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > roman_to_int": {
+    "title": "Roman to Int",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "hash-maps"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > string_compression": {
+    "title": "String Compression",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > string_rotation": {
+    "title": "String Rotation",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > title_case_manual": {
+    "title": "Title Case Manual",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > urlify": {
+    "title": "URLify",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "two-pointers",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python > valid_parentheses": {
+    "title": "Valid Parentheses",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "hash-maps",
+      "stacks",
+      "recursion",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  },
+  "python > vowel_counter": {
+    "title": "Vowel Counter",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "sets",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  },
+  "python > word_frequency": {
+    "title": "Word Frequency",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "hash-maps",
+      "sets",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  },
+  "python > zigzag_conversion": {
+    "title": "ZigZag Conversion",
+    "category": "Pandas (Python)",
+    "sub_topic": null,
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "python",
+      "pandas",
+      "strings",
+      "arrays"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > asyncio": {
+    "title": "Asyncio Execution Model",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "concurrency",
+      "asyncio"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > closures": {
+    "title": "Lexical Scoping and Closures",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "closures",
+      "scoping",
+      "functions"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > comprehensions": {
+    "title": "List Comprehensions with Conditionals",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "comprehensions",
+      "data-structures"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > context_managers": {
+    "title": "Context Managers and Exception Suppression",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "context-managers",
+      "resource-management"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > control_flow": {
+    "title": "Control Flow and Iteration",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "control-flow"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > decorators_concept": {
+    "title": "Decorator Fundamentals",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "decorators",
+      "functions"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > decorators_metadata": {
+    "title": "Preserving Function Metadata in Decorators",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "decorators",
+      "functions"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > exception_handling": {
+    "title": "Exception Handling and the Finally Block",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "exceptions",
+      "control-flow"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > first_class_functions": {
+    "title": "First-Class Functions",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "functions",
+      "decorators"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > garbage_collection": {
+    "title": "Cyclic Garbage Collection",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "memory",
+      "garbage-collection"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > gil": {
+    "title": "The Global Interpreter Lock (GIL)",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "concurrency",
+      "gil",
+      "threading"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > iterators": {
+    "title": "Custom Iterators and Magic Methods",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "iterators",
+      "generators"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > metaclasses": {
+    "title": "Metaclasses and the Singleton Pattern",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "oop",
+      "metaclasses"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > mro": {
+    "title": "Multiple Inheritance and MRO",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "oop",
+      "inheritance"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > recursion": {
+    "title": "Recursion and Stack Limits",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "recursion",
+      "python-internals"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > references": {
+    "title": "Object References and Mutability",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "memory",
+      "references"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_coding > scoping": {
+    "title": "Global Variable Scoping",
+    "category": "Python (Core)",
+    "sub_topic": "Coding",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "scoping",
+      "closures"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > aliasing": {
+    "title": "Understanding Object Aliasing",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "memory",
+      "references"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > asyncio": {
+    "title": "Asyncio",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "concurrency",
+      "asyncio"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > built_ins": {
+    "title": "Built Ins",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "built-ins",
+      "python-internals"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > closures": {
+    "title": "Lexical Closures",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "closures",
+      "scoping",
+      "functions"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > concurrency": {
+    "title": "Concurrency",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "concurrency",
+      "threading"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > context_managers": {
+    "title": "Context Managers",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "context-managers",
+      "resource-management"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > control_flow": {
+    "title": "Control Flow and State Tracking",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "control-flow"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > data_structures": {
+    "title": "Data Structures",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "data-structures",
+      "hash-maps"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > decorators": {
+    "title": "Decorators",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "decorators",
+      "functions"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > dict_comprehensions": {
+    "title": "Dictionary Comprehensions",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "comprehensions",
+      "hash-maps",
+      "data-structures"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > garbage_collection": {
+    "title": "Garbage Collection",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "memory",
+      "garbage-collection"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > generators": {
+    "title": "Generators",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "generators",
+      "iterators",
+      "memory"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > iterators": {
+    "title": "Custom Iterators and the Iteration Protocol",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "iterators",
+      "generators"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > list_comprehensions": {
+    "title": "List Comprehensions and Filtering",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "comprehensions",
+      "data-structures"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > metaclasses": {
+    "title": "Metaclasses",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "oop",
+      "metaclasses"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > parameter_passing": {
+    "title": "Parameter Passing",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "memory",
+      "references",
+      "functions"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > recursion": {
+    "title": "Recursion Depth Limits",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "recursion",
+      "python-internals"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > scoping": {
+    "title": "The nonlocal Keyword and Scoping",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "scoping",
+      "closures"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > sets": {
+    "title": "Set Operations and Intersections",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "sets",
+      "data-structures"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > threading_daemon": {
+    "title": "Daemon Threads",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "concurrency",
+      "threading"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "python_core > python_system > threading_gil": {
+    "title": "The Global Interpreter Lock (GIL)",
+    "category": "Python (Core)",
+    "sub_topic": "System",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "python-core",
+      "python",
+      "mcq",
+      "concurrency",
+      "gil",
+      "threading"
+    ],
+    "modes": [
+      "MCQ"
+    ],
+    "stages": 1,
+    "has_companion_mcq": false
+  },
+  "real_world_scenarios > data_quality_monitoring": {
+    "title": "Data Quality & Pipeline Monitoring",
+    "category": "Real-World Scenarios",
+    "sub_topic": null,
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "data-quality",
+      "anomaly-detection",
+      "window-functions",
+      "pipelines",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": true
+  },
+  "real_world_scenarios > ecommerce_order_pipeline": {
+    "title": "E-Commerce Order Pipeline \u2014 Batch vs Stream",
+    "category": "Real-World Scenarios",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "safe-reruns",
+      "idempotency",
+      "deduplication",
+      "upsert-merge",
+      "joins",
+      "streaming-vs-batch",
+      "pipelines",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": true
+  },
+  "real_world_scenarios > platform_engagement_streaks": {
+    "title": "Platform Engagement Streaks",
+    "category": "Real-World Scenarios",
+    "sub_topic": null,
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "gaps-and-islands",
+      "cohort-analysis",
+      "window-functions",
+      "pipelines",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "real_world_scenarios > safe_reruns_and_backfills": {
+    "title": "Safe Re-runs, Idempotent Loads & Backfills",
+    "category": "Real-World Scenarios",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "safe-reruns",
+      "idempotency",
+      "backfills",
+      "upsert-merge",
+      "partition-overwrite",
+      "pipelines",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "real_world_scenarios > star_schema_revenue": {
+    "title": "Revenue Data Warehouse \u2014 Star Schema Design",
+    "category": "Real-World Scenarios",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "data-modeling",
+      "star-schema",
+      "scd-type-2",
+      "joins",
+      "pipelines",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": true
+  },
+  "real_world_scenarios > user_growth_analytics": {
+    "title": "User Growth Analytics Dashboard",
+    "category": "Real-World Scenarios",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "data-modeling",
+      "window-functions",
+      "aggregation",
+      "pipelines",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": true
+  },
+  "sorting_algorithms > de_algos > merge_k_sorted_arrays": {
+    "title": "Merge K Sorted Arrays (9/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Data Engineering (DE) Level",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "de-algorithms",
+      "heaps",
+      "priority-queue",
+      "divide-and-conquer"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > de_algos > min_max_heap": {
+    "title": "Min/Max Priority Queue Job Scheduler (8/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Data Engineering (DE) Level",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "de-algorithms",
+      "heaps",
+      "priority-queue"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > de_algos > sorting_objects": {
+    "title": "Sorting Objects/Dictionaries (10/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Data Engineering (DE) Level",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "de-algorithms"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > de_algos > top_k_elements": {
+    "title": "Top K Elements Priority Queue (9/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Data Engineering (DE) Level",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "de-algorithms",
+      "heaps",
+      "priority-queue"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > entry_algos > bubble_sort": {
+    "title": "Bubble Sort (1/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Entry Level",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > entry_algos > insertion_sort": {
+    "title": "Insertion Sort (1/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Entry Level",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > entry_algos > selection_sort": {
+    "title": "Selection Sort (1/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Entry Level",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > entry_algos > stable_selection_sort": {
+    "title": "Stable Selection Sort (3/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Entry Level",
+    "levels": [
+      "entry"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > mid_algos > iterative_merge_sort": {
+    "title": "Iterative Merge Sort (5/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "divide-and-conquer",
+      "recursion"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > mid_algos > merge_sort": {
+    "title": "Merge Sort (4/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "divide-and-conquer"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > mid_algos > quick_select": {
+    "title": "Quick Select (5/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "divide-and-conquer"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > mid_algos > quick_sort": {
+    "title": "Quick Sort (3/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "divide-and-conquer"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > senior_algos > bucket_sort": {
+    "title": "Bucket Sort (1/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Senior Level",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > senior_algos > heap_sort": {
+    "title": "Heap Sort (6/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Senior Level",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python",
+      "heaps",
+      "priority-queue"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sorting_algorithms > senior_algos > radix_sort": {
+    "title": "Radix Sort (1/10)",
+    "category": "Sorting Algorithms",
+    "sub_topic": "Senior Level",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "algorithms",
+      "sorting",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 0,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > cumulative_revenue": {
+    "title": "Cumulative Revenue",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "window-functions",
+      "aggregation",
+      "cte",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > daily_price_delta": {
+    "title": "Daily Price Delta",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "window-functions",
+      "lag-lead",
+      "time-series",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > deduplication": {
+    "title": "Deduplication",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "deduplication",
+      "window-functions",
+      "cte",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > deduplication_latest_record": {
+    "title": "Deduplication (Latest Record)",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "deduplication",
+      "window-functions",
+      "scd-type-2",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "Python",
+      "SQL"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > gaps_and_islands": {
+    "title": "Gaps and Islands",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "gaps-and-islands",
+      "window-functions",
+      "cte",
+      "sessionization",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > last_word_length": {
+    "title": "Last Word Length",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "strings",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > left_join_filters": {
+    "title": "LEFT JOIN Filters & Join Semantics",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "left-join",
+      "joins",
+      "anti-join",
+      "join-fan-out",
+      "null-handling",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "sql_and_pandas > longest_common_prefix": {
+    "title": "Longest Common Prefix",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "strings",
+      "joins",
+      "left-join",
+      "aggregation",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > remove_duplicates": {
+    "title": "Remove Duplicates",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid",
+      "senior"
+    ],
+    "tags": [
+      "deduplication",
+      "window-functions",
+      "cte",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": false
+  },
+  "sql_and_pandas > word_frequency": {
+    "title": "Word Frequency",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "entry",
+      "mid"
+    ],
+    "tags": [
+      "strings",
+      "aggregation",
+      "cte",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 4,
+    "has_companion_mcq": false
+  }
+}

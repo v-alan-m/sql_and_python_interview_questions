@@ -41,6 +41,8 @@ def render_exercise(ex, selected_key, selected_category):
         active_expected_output = active_stage.get("expected_output", None)
         active_evaluation = active_stage.get("evaluation_criteria", [])
         active_followups = active_stage.get("follow_up_probes", [])
+        active_extra_tables = active_stage.get("extra_tables", ex.get("extra_tables", {}))
+        active_table_name = active_stage.get("table_name", ex.get("table_name", "df"))
     else:
         active_title = None
         active_scenario = ex["description"]
@@ -50,6 +52,8 @@ def render_exercise(ex, selected_key, selected_category):
         active_expected_output = None
         active_evaluation = []
         active_followups = []
+        active_extra_tables = ex.get("extra_tables", {})
+        active_table_name = ex.get("table_name", "df")
 
     # --- Title ---
     if active_title:
@@ -81,14 +85,24 @@ def render_exercise(ex, selected_key, selected_category):
 
         with st.container():
             st.write("## Sample Data" if active_title else "### Input Data")
+            df = active_data
             if show_data and active_data is not None:
-                df = active_data
+                if active_extra_tables and isinstance(df, pd.DataFrame):
+                    st.caption(f"Table: `{active_table_name}` (also available as `df`)")
                 if isinstance(df, pd.DataFrame):
                     st.dataframe(df, use_container_width=True)
                 elif isinstance(df, str):
                     st.code(df, language="python")
                 else:
                     st.write(df)
+                if active_extra_tables:
+                    for extra_name, extra_df in active_extra_tables.items():
+                        if isinstance(extra_df, pd.DataFrame):
+                            st.caption(f"Table: `{extra_name}`")
+                            st.dataframe(extra_df, use_container_width=True)
+                        else:
+                            st.caption(f"Input Variable: `{extra_name}`")
+                            st.write(extra_df)
             else:
                 st.code("No specific code required.", language="python")
 
@@ -96,7 +110,10 @@ def render_exercise(ex, selected_key, selected_category):
         pass
 
     with col2:
-        is_python_mcq = selected_category in ["Python (Core)", "python_core"] and ex.get("mcq_questions")
+        is_python_mcq = (
+            selected_category in ["Python (Core)", "python_core"]
+            or ex.get("render_mode") == "mcq"
+        ) and bool(ex.get("mcq_questions"))
         run_clicked = False
 
         if is_python_mcq:
@@ -140,7 +157,12 @@ def render_exercise(ex, selected_key, selected_category):
             """, unsafe_allow_html=True)
             
             mcq_questions = ex.get("mcq_questions", [])
-            relevant_mcqs = [q for q in mcq_questions if q["stage_number"] <= current_stage_idx] if has_stages else mcq_questions
+            if has_stages and ex.get("render_mode") == "mcq":
+                relevant_mcqs = [q for q in mcq_questions if q["stage_number"] == current_stage_idx]
+                if not relevant_mcqs:
+                    relevant_mcqs = [q for q in mcq_questions if q["stage_number"] <= current_stage_idx]
+            else:
+                relevant_mcqs = [q for q in mcq_questions if q["stage_number"] <= current_stage_idx] if has_stages else mcq_questions
             
             # Group MCQ and Navigation into a single container for bottom alignment
             with st.container():
@@ -148,7 +170,10 @@ def render_exercise(ex, selected_key, selected_category):
                     with st.container():
                         mcq_col1, mcq_col2 = st.columns([20, 1])
                         with mcq_col1:
-                            if len(relevant_mcqs) > 1:
+                            if ex.get("render_mode") == "mcq":
+                                prefix = f"Q{i+1}: " if len(relevant_mcqs) > 1 else ""
+                                st.markdown(f"#### {prefix}{mcq['question']}")
+                            elif len(relevant_mcqs) > 1:
                                 st.markdown(f"#### Q{i+1}")
                         with mcq_col2:
                             with st.popover("?", help="Click for explanation"):
@@ -157,7 +182,7 @@ def render_exercise(ex, selected_key, selected_category):
 
                         # Radio buttons for options
                         options = [f"{opt['label']}) {opt['text']}" for opt in mcq["options"]]
-                        answer_key = f"mcq_{selected_key}_{i}"
+                        answer_key = f"mcq_{selected_key}_{current_stage_idx}_{i}"
                         
                         selected = st.radio(
                             "Select your answer:",
@@ -223,24 +248,39 @@ def render_exercise(ex, selected_key, selected_category):
                     run_clicked = st.button("Run Code")
 
         if run_clicked:
+            registered_tables = []
             try:
                 # 1. Run user code
                 if mode == "SQL":
-                    table_name = ex.get("table_name", "df")
-                    duckdb.register(table_name, df)
+                    table_name = active_table_name
+                    base_table_name = ex.get("table_name", "df")
+                    if isinstance(df, pd.DataFrame):
+                        duckdb.register(table_name, df)
+                        registered_tables.append(table_name)
+                        if base_table_name and base_table_name != table_name and base_table_name not in active_extra_tables:
+                            duckdb.register(base_table_name, df)
+                            registered_tables.append(base_table_name)
+                    for extra_name, extra_df in active_extra_tables.items():
+                        if isinstance(extra_df, pd.DataFrame):
+                            duckdb.register(extra_name, extra_df)
+                            registered_tables.append(extra_name)
                     result = duckdb.query(user_code).to_df()
                 else:
                     ldict = {'pd': pd}
                     if isinstance(df, pd.DataFrame):
                         ldict['df'] = df.copy()
+                        if active_table_name and active_table_name != 'df':
+                            ldict[active_table_name] = df.copy()
                     elif isinstance(df, str):
                         ldict['data_snippet'] = df
+                    for extra_name, extra_df in active_extra_tables.items():
+                        ldict[extra_name] = extra_df.copy() if isinstance(extra_df, pd.DataFrame) else extra_df
                     exec(user_code, ldict, ldict)
                     result = ldict.get('result', "Error: Please assign output to 'result' variable.")
 
                 # 2. Determine expected solution
                 if active_title:
-                    # Stage mode: run the stage solution code
+                    # Stage mode: use the stage expected output
                     expected_result = active_expected_output
                 else:
                     # Original mode: run the exercise solution
@@ -248,14 +288,24 @@ def render_exercise(ex, selected_key, selected_category):
                     expected_result = None
                     if sol_key in ex and ex[sol_key]:
                         if mode == "SQL":
-                            duckdb.register(table_name, df)
+                            if isinstance(df, pd.DataFrame) and active_table_name not in registered_tables:
+                                duckdb.register(active_table_name, df)
+                                registered_tables.append(active_table_name)
+                            for extra_name, extra_df in active_extra_tables.items():
+                                if isinstance(extra_df, pd.DataFrame) and extra_name not in registered_tables:
+                                    duckdb.register(extra_name, extra_df)
+                                    registered_tables.append(extra_name)
                             expected_result = duckdb.query(ex[sol_key]).to_df()
                         else:
                             sol_dict = {'pd': pd}
                             if isinstance(df, pd.DataFrame):
                                 sol_dict['df'] = df.copy()
+                                if active_table_name and active_table_name != 'df':
+                                    sol_dict[active_table_name] = df.copy()
                             elif isinstance(df, str):
                                 sol_dict['data_snippet'] = df
+                            for extra_name, extra_df in active_extra_tables.items():
+                                sol_dict[extra_name] = extra_df.copy() if isinstance(extra_df, pd.DataFrame) else extra_df
                             exec(ex[sol_key], sol_dict, sol_dict)
                             expected_result = sol_dict.get('result')
 
@@ -304,10 +354,19 @@ def render_exercise(ex, selected_key, selected_category):
 
                     if expected_result is not None:
                         st.write("### Expected Output")
-                        st.dataframe(expected_result, use_container_width=True)
+                        if isinstance(expected_result, pd.DataFrame):
+                            st.dataframe(expected_result, use_container_width=True)
+                        else:
+                            st.write(expected_result)
 
             except Exception as e:
                 st.error(f"Execution Error: {e}")
+            finally:
+                for t_name in registered_tables:
+                    try:
+                        duckdb.unregister(t_name)
+                    except Exception:
+                        pass
 
     # --- Reference Area (Below the fold) ---
     st.divider()
@@ -318,15 +377,18 @@ def render_exercise(ex, selected_key, selected_category):
         with st.expander("View Hint"):
             st.info(active_hint)
 
-        # Reference Solution
-        with st.expander("View Reference Solution"):
-            if active_title:
-                lang = "sql" if current_mode == "SQL" else "python"
-                st.code(active_solution, language=lang)
-            else:
-                mode_choice = st.selectbox("Solution for:", ex.get('allowed_modes', ["SQL", "Python"]))
-                sol_key = f"solution_{mode_choice.lower()}"
-                st.code(ex.get(sol_key, "Solution not yet added."), language='python' if mode_choice == "Python" else "sql")
+        # Reference Solution / Deep Dive
+        is_conceptual_mcq = ex.get("render_mode") == "mcq" and active_solution == "No solution available."
+        expander_label = "Key Takeaways & Deep Dive" if is_conceptual_mcq else "View Reference Solution"
+        with st.expander(expander_label):
+            if not is_conceptual_mcq:
+                if active_title:
+                    lang = "sql" if current_mode == "SQL" else "python"
+                    st.code(active_solution, language=lang)
+                else:
+                    mode_choice = st.selectbox("Solution for:", ex.get('allowed_modes', ["SQL", "Python"]))
+                    sol_key = f"solution_{mode_choice.lower()}"
+                    st.code(ex.get(sol_key, "Solution not yet added."), language='python' if mode_choice == "Python" else "sql")
 
             if 'deep_dive' in ex:
                 st.markdown("#### The 'Why' behind this logic")
@@ -370,5 +432,44 @@ def render_exercise(ex, selected_key, selected_category):
                     for title, exp in explanations:
                         st.markdown(f"#### {title}")
                         st.markdown(exp)
+                        st.markdown("---")
+
+    # --- Companion Conceptual MCQs for Hybrid Coding Exercises ---
+    if not is_python_mcq and ex.get("mcq_questions"):
+        with ref_col2:
+            mcq_questions = ex.get("mcq_questions", [])
+            if has_stages:
+                stage_mcqs = [q for q in mcq_questions if q.get("stage_number") == current_stage_idx]
+                companion_mcqs = stage_mcqs if stage_mcqs else mcq_questions
+            else:
+                companion_mcqs = mcq_questions
+
+            with st.expander(f"Conceptual Check (MCQ) — {len(companion_mcqs)} Question(s)", expanded=True):
+                for i, mcq in enumerate(companion_mcqs):
+                    q_col1, q_col2 = st.columns([20, 1])
+                    with q_col1:
+                        st.markdown(f"**Q{i+1}. {mcq['question']}**")
+                    with q_col2:
+                        with st.popover("?", help="Click for explanation"):
+                            st.markdown("### Explanation")
+                            st.info(mcq["explanation"])
+
+                    options = [f"{opt['label']}) {opt['text']}" for opt in mcq["options"]]
+                    answer_key = f"companion_mcq_{selected_key}_{current_stage_idx}_{i}"
+                    selected = st.radio(
+                        "Select your answer:",
+                        options,
+                        key=answer_key,
+                        index=None,
+                        label_visibility="collapsed"
+                    )
+                    if selected:
+                        selected_label = selected[0]
+                        correct_opt = next(o for o in mcq["options"] if o["is_correct"])
+                        if selected_label == correct_opt["label"]:
+                            st.success(f"**Correct!** {correct_opt['label']}) {correct_opt['text']}")
+                        else:
+                            st.error(f"**Incorrect.** The correct answer is {correct_opt['label']}) {correct_opt['text']}")
+                    if i < len(companion_mcqs) - 1:
                         st.markdown("---")
     st.markdown('</div>', unsafe_allow_html=True)

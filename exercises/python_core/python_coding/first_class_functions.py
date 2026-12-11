@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry'],
+        "tags": ['python-core', 'python', 'mcq', 'functions', 'decorators'],
         "title": "First-Class Functions",
         "subtitle": "first-class-functions",
         "description": "Consider the following Python function:\nWhat will be the output of the result list?",

@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid', 'senior'],
+        "tags": ['algorithms', 'sorting', 'python', 'de-algorithms', 'heaps', 'priority-queue'],
         "title": "Min/Max Priority Queue Job Scheduler (8/10)",
         "subtitle": "Queues / Priority Queues, Loops, Arrays / Lists",
         "description": "You are building a basic Task Scheduler. You are given a DataFrame column 'tasks' containing dictionaries of `{'score': int, 'name': str}`. Create a Priority Queue that outputs tasks in DESCENDING priority order (Max-Heap behavior). Process all tasks and return an ordered list of only the `task_name` strings.",

@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'scoping', 'closures'],
         "title": "The nonlocal Keyword and Scoping",
         "subtitle": "scoping",
         "description": "What is the output of the following script that uses the nonlocal keyword?",

@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'recursion', 'python-internals'],
         "title": "Recursion Depth Limits",
         "subtitle": "recursion",
         "description": "Consider the following Python code snippet:\n\nBased on the code, which of the given statements is accurate regarding its performance?",

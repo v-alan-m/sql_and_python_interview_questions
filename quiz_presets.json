@@ -1,5 +1,5 @@
 {
-    "1": {
+    "Python Simple": {
         "exercises": [
             "python_core > python_coding > asyncio",
             "python > anagram_checker",
@@ -7,5 +7,72 @@
             "sorting_algorithms > de_algos > min_max_heap"
         ],
         "duration": 10
+    },
+    "DE Interview - Entry Level": {
+        "exercises": [
+            "sql_and_pandas > left_join_filters",
+            "sql_and_pandas > deduplication_latest_record",
+            "real_world_scenarios > safe_reruns_and_backfills",
+            "real_world_scenarios > star_schema_revenue",
+            "de_architecture > entry_de > format_tradeoffs_basics",
+            "de_python_engineering > entry_de > tdd_refactor_pure_functions"
+        ],
+        "duration": 40
+    },
+    "DE Interview - Mid Level": {
+        "exercises": [
+            "sql_and_pandas > left_join_filters",
+            "sql_and_pandas > deduplication_latest_record",
+            "sql_and_pandas > deduplication",
+            "real_world_scenarios > safe_reruns_and_backfills",
+            "real_world_scenarios > data_quality_monitoring",
+            "real_world_scenarios > star_schema_revenue",
+            "de_architecture > mid_de > format_tradeoffs_analytics_and_streaming",
+            "de_python_engineering > mid_de > tdd_refactor_pipeline_contracts",
+            "de_python_engineering > mid_de > idempotent_python_etl_patterns"
+        ],
+        "duration": 60
+    },
+    "DE Interview - Senior Level": {
+        "exercises": [
+            "sql_and_pandas > left_join_filters",
+            "sql_and_pandas > deduplication_latest_record",
+            "sql_and_pandas > deduplication",
+            "real_world_scenarios > safe_reruns_and_backfills",
+            "real_world_scenarios > data_quality_monitoring",
+            "real_world_scenarios > star_schema_revenue",
+            "de_architecture > senior_de > format_tradeoffs_lakehouse_architecture",
+            "de_python_engineering > senior_de > tdd_refactor_legacy_etl_architecture"
+        ],
+        "duration": 60
+    },
+    "DE Interview - All 4 Topics": {
+        "exercises": [
+            "sql_and_pandas > left_join_filters",
+            "sql_and_pandas > deduplication_latest_record",
+            "sql_and_pandas > deduplication",
+            "real_world_scenarios > safe_reruns_and_backfills",
+            "real_world_scenarios > data_quality_monitoring",
+            "real_world_scenarios > star_schema_revenue",
+            "de_architecture > entry_de > format_tradeoffs_basics",
+            "de_architecture > mid_de > format_tradeoffs_analytics_and_streaming",
+            "de_architecture > senior_de > format_tradeoffs_lakehouse_architecture",
+            "de_python_engineering > entry_de > tdd_refactor_pure_functions",
+            "de_python_engineering > mid_de > tdd_refactor_pipeline_contracts",
+            "de_python_engineering > mid_de > idempotent_python_etl_patterns",
+            "de_python_engineering > senior_de > tdd_refactor_legacy_etl_architecture"
+        ],
+        "duration": 75
+    },
+    "DE Interview - Mid/Senior 45-Min Sprint": {
+        "exercises": [
+            "sql_and_pandas > left_join_filters",
+            "real_world_scenarios > safe_reruns_and_backfills",
+            "de_python_engineering > mid_de > idempotent_python_etl_patterns",
+            "de_python_engineering > senior_de > tdd_refactor_legacy_etl_architecture",
+            "de_architecture > mid_de > format_tradeoffs_analytics_and_streaming",
+            "de_architecture > senior_de > format_tradeoffs_lakehouse_architecture"
+        ],
+        "duration": 45
     }
 }

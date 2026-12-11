@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['senior'],
+        "tags": ['python-core', 'python', 'mcq', 'oop', 'metaclasses'],
         "title": "Metaclasses and the Singleton Pattern",
         "subtitle": "metaclasses",
         "description": "Consider the following code utilizing a metaclass:\n\nWhat is the underlying mechanism that ensures `db1 is db2` evaluates to True?",

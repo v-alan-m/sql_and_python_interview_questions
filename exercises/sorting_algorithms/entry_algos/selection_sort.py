@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry'],
+        "tags": ['algorithms', 'sorting', 'python'],
         "title": "Selection Sort (1/10)",
         "subtitle": "Loops, Arrays / Lists",
         "description": "Implement the Selection Sort algorithm. You are given a DataFrame with a single column 'numbers'. Sort the numbers in ascending order and specify the return value as a list.",

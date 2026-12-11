@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid', 'senior'],
+        "tags": ['window-functions', 'lag-lead', 'time-series', 'sql', 'pandas'],
         "title": "Daily Price Delta",
         "subtitle": "Window Functions, Pandas Aggregation",
         "description": "Calculate the difference in closing price between the current day and the previous day for a given stock.",

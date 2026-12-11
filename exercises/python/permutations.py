@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid', 'senior'],
+        "tags": ['python', 'pandas', 'strings', 'sets', 'recursion', 'arrays'],
         "title": "Permutations",
         "subtitle": "Recursion, Loops, Arrays / Lists, Sets",
         "description": "Given a string, print or return a list of all its valid permutations. You can assume all characters in the string are unique.",

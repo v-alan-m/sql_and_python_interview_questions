@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'context-managers', 'resource-management'],
         "title": "Context Managers and Exception Suppression",
         "subtitle": "context-managers",
         "description": "Analyze the custom context manager below:\n\nWhat is the console output when this script runs?",

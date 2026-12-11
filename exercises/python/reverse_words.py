@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['python', 'pandas', 'strings', 'arrays'],
         "title": "Reverse Words",
         "subtitle": "Loops, Arrays / Lists",
         "description": "Given a column of sentences, reverse the order of the words in each sentence while keeping the words themselves intact. Multiple spaces should be reduced to a single space.",

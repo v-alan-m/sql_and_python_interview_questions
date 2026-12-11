@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'concurrency', 'gil', 'threading'],
         "title": "The Global Interpreter Lock (GIL)",
         "subtitle": "threading",
         "description": "Which of the given statements is true regarding Pythons Global Interpreter Lock (GIL)?",

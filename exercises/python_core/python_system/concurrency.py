@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'concurrency', 'threading'],
         "title": "Concurrency",
         "subtitle": "Concurrency",
         "description": """Two threads execute the worker function concurrently without a lock.\n\nWhich of the following is a possible final value for counter?\n\n""",

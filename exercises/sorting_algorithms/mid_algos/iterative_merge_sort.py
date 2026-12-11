@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['algorithms', 'sorting', 'python', 'divide-and-conquer', 'recursion'],
         "title": "Iterative Merge Sort (5/10)",
         "subtitle": "Stacks, Recursion, Loops, Arrays / Lists",
         "description": "Implement the Merge Sort algorithm ITERATIVELY (without recursion) to prevent call stack issues on massive datasets. You are given a DataFrame with a single column 'numbers'. Sort and return the result as a list.",

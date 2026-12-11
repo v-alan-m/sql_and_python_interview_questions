@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['strings', 'joins', 'left-join', 'aggregation', 'sql', 'pandas'],
         "title": "Longest Common Prefix",
         "subtitle": "GROUP BY, JOINs, Pandas Aggregation",
         "description": "Write a function to find the longest common prefix string amongst an array of strings. If there is no common prefix, return an empty string.",

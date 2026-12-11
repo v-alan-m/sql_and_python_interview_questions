@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'sets', 'data-structures'],
         "title": "Set Operations and Intersections",
         "subtitle": "sets",
         "description": "What is the result of the following set operations?",

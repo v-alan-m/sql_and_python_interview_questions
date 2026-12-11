@@ -9,6 +9,8 @@ def get_exercise():
     })
 
     return {
+        "levels": ['entry', 'mid'],
+        "tags": ['data-modeling', 'window-functions', 'aggregation', 'pipelines', 'sql', 'pandas'],
         "title": "User Growth Analytics Dashboard",
         "subtitle": "Cumulative Aggregation, Window Functions, Dimensional Modeling",
         "description": "A social media platform needs to measure user growth. The product team asks: \"Can you build a data model showing how our user base has grown over time, broken down by acquisition channel?\"",

@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['algorithms', 'sorting', 'python', 'divide-and-conquer'],
         "title": "Merge Sort (4/10)",
         "subtitle": "Loops, Arrays / Lists",
         "description": "Implement the Merge Sort algorithm. You are given a DataFrame with a column 'numbers'. Sort the numbers in ascending order and return the result as a list.",

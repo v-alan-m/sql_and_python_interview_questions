@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'memory', 'references', 'functions'],
         "title": "Parameter Passing",
         "subtitle": "Parameter Passing",
         "description": """How are arguments passed to functions in Python?\n\n""",

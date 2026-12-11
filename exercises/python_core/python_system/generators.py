@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['mid'],
+        "tags": ['python-core', 'python', 'mcq', 'generators', 'iterators', 'memory'],
         "title": "Generators",
         "subtitle": "Generators",
         "description": """What is the output of the following script that uses a generator function?\n\n""",

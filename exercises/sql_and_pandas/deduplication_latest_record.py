@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid', 'senior'],
+        "tags": ['deduplication', 'window-functions', 'scd-type-2', 'sql', 'pandas'],
         "title": "Deduplication (Latest Record)",
         "description": "Given a dataset of user logins, remove duplicate entries for each user, keeping ONLY their most recent login based on the 'login_timestamp'.",
         "data": pd.DataFrame({

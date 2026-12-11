@@ -2,6 +2,8 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ['entry', 'mid', 'senior'],
+        "tags": ['deduplication', 'window-functions', 'cte', 'sql', 'pandas'],
         "title": "Remove Duplicates",
         "subtitle": "Window Functions, GROUP BY, Common Table Expressions (CTEs), Pandas Aggregation",
         "description": "Given a dataset of users, some users appear multiple times with different email addresses. Keep only the row with the most recently updated email address for each user_id. Remove the duplicate user rows.",
