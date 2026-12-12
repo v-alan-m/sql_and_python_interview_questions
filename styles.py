@@ -122,6 +122,52 @@ h1 {
     margin-top: 2.2rem !important;
 }
 
+/* MCQ panel alignment & card styling (scoped to avoid affecting other radios) */
+.st-key-mcq_panel {
+    margin-top: 2.2rem !important;
+}
+
+/* Match first MCQ heading top padding to the left-column Scenario h2 (1rem) */
+.st-key-mcq_item_0 h4 {
+    padding-top: 1rem !important;
+}
+
+/* Align explanation popover button with the first line of the MCQ heading */
+.st-key-mcq_item_0 div[data-testid="stPopover"] {
+    padding-top: 0.75rem !important;
+}
+
+.st-key-mcq_panel div[data-testid="stVerticalBlockBorderWrapper"] {
+    border-radius: 12px !important;
+}
+
+.st-key-mcq_panel div[data-testid="stRadio"] [role="radiogroup"] {
+    gap: 10px;
+    padding-top: 10px;
+}
+
+.st-key-mcq_panel div[data-testid="stRadio"] [role="radiogroup"] label {
+    padding: 14px 20px !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 10px !important;
+    background-color: rgba(255, 255, 255, 0.02) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    cursor: pointer !important;
+    width: 100%;
+}
+
+.st-key-mcq_panel div[data-testid="stRadio"] [role="radiogroup"] label:hover {
+    border-color: rgba(30, 144, 255, 0.5) !important;
+    background-color: rgba(30, 144, 255, 0.08) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.st-key-mcq_panel div[data-testid="stRadio"] [role="radiogroup"] label[data-selected="true"] {
+    border-color: #1E90FF !important;
+    background-color: rgba(30, 144, 255, 0.1) !important;
+}
+
 /* Increase starting width of the sidebar */
 [data-testid="stSidebar"][aria-expanded="true"],
 [data-testid="stSidebar"][aria-expanded="true"] > div:first-child {

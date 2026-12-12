@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'oop', 'inheritance'],
         "title": "Multiple Inheritance and MRO",
         "subtitle": "mro",
-        "description": "Consider the following Python code demonstrating multiple inheritance:\n\nWhat is the output printed to the console?",
+        "description": "Consider the following Python code demonstrating multiple inheritance:",
         "difficulty_level": "hard",
         "source_inspiration": "Anki Deck",
         "data": """class A:
@@ -49,7 +49,7 @@ Bubbling back up, we get `"D" + "B" + "C" + "A"`, resulting in `"DBCA"`. This sp
         
         "mcq_questions": [
              {
-                 "question": "What is the output printed to the console when executing the provided multiple inheritance code?",
+                 "question": "What is the output printed to the console?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "DBCA", "is_correct": True},
@@ -65,7 +65,7 @@ Bubbling back up, we get `"D" + "B" + "C" + "A"`, resulting in `"DBCA"`. This sp
             {
                 "stage_number": 1,
                 "title": "Multiple Inheritance and MRO",
-                "scenario": "Consider the following Python code demonstrating multiple inheritance:\n\nWhat is the output printed to the console?",
+                "scenario": "Consider the following Python code demonstrating multiple inheritance:",
                 "hint": "Do not assume `super()` always calls the immediate parent class. `super()` traverses the Method Resolution Order (MRO) dynamically. Check `D.mro()`.",
                 "data": """class A:
     def process(self): return "A"

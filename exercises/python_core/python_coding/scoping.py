@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'scoping', 'closures'],
         "title": "Global Variable Scoping",
         "subtitle": "scoping",
-        "description": "Which of the following is True about Python's `global` keyword?",
+        "description": "Review how Python's `global` keyword controls variable scope inside functions.",
         "difficulty_level": "easy",
         "source_inspiration": "Anki Deck",
         "data": None,
@@ -31,7 +31,7 @@ This makes the variable accessible and mutable across any scope within that modu
         
         "mcq_questions": [
              {
-                 "question": "Which of the following is True about Python's global keyword?",
+                 "question": "Which of the following is True about Python's `global` keyword?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "It allows you to define a variable as global within a function, meaning it can be accessed from any scope.", "is_correct": True},
@@ -47,7 +47,7 @@ This makes the variable accessible and mutable across any scope within that modu
             {
                 "stage_number": 1,
                 "title": "Global Variable Scoping",
-                "scenario": "Which of the following is True about Python's `global` keyword?",
+                "scenario": "Review how Python's `global` keyword controls variable scope inside functions.",
                 "hint": "By default, variables created inside a function belong exclusively to that function. What happens if you want to modify a variable defined at the top level of the module?",
                 "data": None,
                 "hide_data": True,

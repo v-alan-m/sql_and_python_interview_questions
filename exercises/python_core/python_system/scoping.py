@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'scoping', 'closures'],
         "title": "The nonlocal Keyword and Scoping",
         "subtitle": "scoping",
-        "description": "What is the output of the following script that uses the nonlocal keyword?",
+        "description": "Analyze the script below that uses the `nonlocal` keyword:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """def outer_func():
@@ -26,7 +26,7 @@ outer_func()""",
         "big_o_explanation": "O(1) - Variable resolution and assignment occur in constant time.",
         "mcq_questions": [
              {
-                 "question": "What is the output of the following script that uses the nonlocal keyword?",
+                 "question": "What is the output of this script?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "outer", "is_correct": False},
@@ -41,7 +41,7 @@ outer_func()""",
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "What is the output of the following script that uses the nonlocal keyword?",
+                "scenario": "Analyze the script below that uses the `nonlocal` keyword:",
                 "hint": "Review the LEGB (Local, Enclosing, Global, Built-in) rule and what `nonlocal` explicitly targets.",
                 "data": """def outer_func():
     x = "outer"

@@ -117,64 +117,22 @@ def render_exercise(ex, selected_key, selected_category):
         run_clicked = False
 
         if is_python_mcq:
-            # Modern CSS for MCQ Premium cards
-            st.markdown("""
-            <style>
-            /* Container styling (matching the expander aesthetic) */
-            div[data-testid="stVerticalBlockBorderWrapper"] {
-                border-radius: 12px !important;
-            }
-
-            /* Targeting radio buttons to look like cards */
-            div[data-testid="stRadio"] [role="radiogroup"] {
-                gap: 10px;
-                padding-top: 10px;
-            }
-
-            div[data-testid="stRadio"] [role="radiogroup"] label {
-                padding: 14px 20px !important;
-                border: 1px solid rgba(255, 255, 255, 0.1) !important;
-                border-radius: 10px !important;
-                background-color: rgba(255, 255, 255, 0.02) !important;
-                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-                cursor: pointer !important;
-                width: 100%;
-            }
-
-            div[data-testid="stRadio"] [role="radiogroup"] label:hover {
-                border-color: rgba(30, 144, 255, 0.5) !important;
-                background-color: rgba(30, 144, 255, 0.08) !important;
-                transform: translateY(-1px);
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            }
-            
-            /* Highlighting selected option (Simplified approach for Streamlit) */
-            div[data-testid="stRadio"] [role="radiogroup"] label[data-selected="true"] {
-                border-color: #1E90FF !important;
-                background-color: rgba(30, 144, 255, 0.1) !important;
-            }
-            </style>
-            """, unsafe_allow_html=True)
-            
             mcq_questions = ex.get("mcq_questions", [])
-            if has_stages and ex.get("render_mode") == "mcq":
+            if has_stages:
                 relevant_mcqs = [q for q in mcq_questions if q["stage_number"] == current_stage_idx]
                 if not relevant_mcqs:
                     relevant_mcqs = [q for q in mcq_questions if q["stage_number"] <= current_stage_idx]
             else:
-                relevant_mcqs = [q for q in mcq_questions if q["stage_number"] <= current_stage_idx] if has_stages else mcq_questions
-            
-            # Group MCQ and Navigation into a single container for bottom alignment
-            with st.container():
+                relevant_mcqs = mcq_questions
+
+            # Group MCQ and Navigation into a single keyed container for header alignment & scoped card styling
+            with st.container(key="mcq_panel"):
                 for i, mcq in enumerate(relevant_mcqs):
-                    with st.container():
+                    with st.container(key=f"mcq_item_{i}"):
                         mcq_col1, mcq_col2 = st.columns([20, 1])
                         with mcq_col1:
-                            if ex.get("render_mode") == "mcq":
-                                prefix = f"Q{i+1}: " if len(relevant_mcqs) > 1 else ""
-                                st.markdown(f"#### {prefix}{mcq['question']}")
-                            elif len(relevant_mcqs) > 1:
-                                st.markdown(f"#### Q{i+1}")
+                            question_text = " ".join(mcq["question"].split())
+                            st.markdown(f"#### Q{i+1}: {question_text}")
                         with mcq_col2:
                             with st.popover("?", help="Click for explanation"):
                                 st.markdown("### Explanation")

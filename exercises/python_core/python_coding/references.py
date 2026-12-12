@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'memory', 'references'],
         "title": "Object References and Mutability",
         "subtitle": "references",
-        "description": "Consider the following Python code:\nWhat will be the output of `print(sample1.get_data())`?",
+        "description": "Consider the following Python code:",
         "difficulty_level": "easy",
         "source_inspiration": "Anki Deck",
         "data": """class Sample:
@@ -48,7 +48,7 @@ Since both variables operate on the same shared state, calling `sample1.get_data
         
         "mcq_questions": [
              {
-                 "question": "What will be the output of print(sample1.get_data())?",
+                 "question": "What will be the output of `print(sample1.get_data())`?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "[10, 20]", "is_correct": True},
@@ -64,7 +64,7 @@ Since both variables operate on the same shared state, calling `sample1.get_data
             {
                 "stage_number": 1,
                 "title": "Object References and Mutability",
-                "scenario": "Consider the following Python code:\nWhat will be the output of `print(sample1.get_data())`?",
+                "scenario": "Consider the following Python code:",
                 "hint": "When you assign `sample2 = sample1`, are you creating a brand new object, or are you creating an alias (a new name tag) pointing to the exact same object in memory?",
                 "data": """class Sample:
     def __init__(self):

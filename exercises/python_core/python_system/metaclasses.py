@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'oop', 'metaclasses'],
         "title": "Metaclasses",
         "subtitle": "Metaclasses",
-        "description": """Consider the following code utilizing a metaclass:\n\nWhat is the underlying mechanism that ensures `db1 is db2` evaluates to True?\n\n""",
+        "description": "Consider the following code utilizing a metaclass:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """\
@@ -39,7 +39,7 @@ Understanding metaclasses allows leads to write highly abstracted framework-leve
 
         "mcq_questions": [
              {
-                 "question": """Consider the following code utilizing a metaclass:\n\nWhat is the underlying mechanism that ensures `db1 is db2` evaluates to True?\n\n""",
+                 "question": "What is the underlying mechanism that ensures `db1 is db2` evaluates to True?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """The metaclass overrides __init__ to clear previously allocated memory blocks.""", "is_correct": False},
@@ -55,11 +55,7 @@ Understanding metaclasses allows leads to write highly abstracted framework-leve
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """Consider the following code utilizing a metaclass:
-
-What is the underlying mechanism that ensures `db1 is db2` evaluates to True?
-
-""",
+                "scenario": "Consider the following code utilizing a metaclass:",
                 "hint": "Examine the __call__ method in the metaclass. When does a metaclass's __call__ fire relative to a standard class's __init__?",
                 "data": """\
 class SingletonMeta(type):

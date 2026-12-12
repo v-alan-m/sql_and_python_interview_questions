@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'functions', 'decorators'],
         "title": "First-Class Functions",
         "subtitle": "first-class-functions",
-        "description": "Consider the following Python function:\nWhat will be the output of the result list?",
+        "description": "Consider the following Python function implementing a custom map operation:",
         "difficulty_level": "easy",
         "source_inspiration": "Anki Deck",
         "data": """def custom_map(func, lst):
@@ -49,7 +49,7 @@ The resulting list is `[11, 12, 13, 14, 15]`. This mimics the behavior of Python
         
         "mcq_questions": [
              {
-                 "question": "What will be the output of the result list after applying the custom map function?",
+                 "question": "What will be the output of the result list?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "[10, 20, 30, 40, 50]", "is_correct": False},
@@ -65,7 +65,7 @@ The resulting list is `[11, 12, 13, 14, 15]`. This mimics the behavior of Python
             {
                 "stage_number": 1,
                 "title": "First-Class Functions",
-                "scenario": "Consider the following Python function:\nWhat will be the output of the result list?",
+                "scenario": "Consider the following Python function implementing a custom map operation:",
                 "hint": "Notice how the `add_ten` function is passed without parentheses. It is being executed dynamically inside `custom_map` via a list comprehension.",
                 "data": """def custom_map(func, lst):
     return [func(item) for item in lst]

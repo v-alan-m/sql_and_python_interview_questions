@@ -39,7 +39,13 @@ Anki cards provide the core concept. You must elevate that concept into a fully-
 - **Robust Parsing Rule**: Anki exports often contain multi-line strings with internal newlines (e.g. inside markdown or `<br>` tags). When generating parsing scripts or processing data, explicitly split flashcards by identifying exactly which lines start with the bracketed tag `[` rather than blindly splitting by `\n` or `\\n`, to avoid swallowing subsequent cards into the first card's explanation block. 
 - **HTML tags**: Convert any Anki HTML tags (`<br>`, `<hr>`, `<pre><code>`) into appropriate Python formatting (newlines `\n`, markdown code blocks).
 - **Tag**: This value MUST be used as the dropdown text for selecting the exercise. (The user will specify directly whether the file belongs in `python_system/` or `python_coding/`).
-- **Front (Question)**: Use the main scenario content as the base Scenario / Description (`description`), and you MUST copy this exact same content into the `scenario` key within the `interview_stages` list. If the Anki front includes any code snippets for the problem context, pass them as a string into the `data` field so they render as code blocks in the UI. The remaining text in the Anki front section determines the number of multiple-choice questions; you MUST parse it into the exact number of Multiple Choice Questions (`mcq_questions`) provided. *Note: The UI prioritizes the scenario text; the MCQ question field should be populated but may be hidden in the UI if it is redundant.*
+- **Front (Question)**: You MUST split the Anki Front into two non-overlapping parts:
+  1. **`description` and `interview_stages[0]["scenario"]`** (kept identical to each other, with no trailing newlines): **problem context/setup only** (e.g., `"Analyze the custom context manager below:"` for code-based cards, or a brief 1-sentence topic framing for pure conceptual cards with no code snippet). Do **not** include the interrogative question text in `scenario` or `description`.
+  2. **`mcq_questions[i]["question"]`** (with no trailing newlines): the **concise, standalone question only** (always rendered as `Q1:` / `Q2:` above the MCQ options). Never repeat the `scenario` setup prefix inside `question`, and never use a generic placeholder like `"Select Correct Answers:"`.
+  - If the Anki front includes any code snippets for the problem context, pass them as a string into the `data` field so they render as code blocks in the UI. The remaining questions in the Anki front section determine the exact number of `mcq_questions` entries.
+  - **Before / After Example (Context Managers)**:
+    - *Avoid*: `scenario` = `"Analyze the custom context manager below:\n\nWhat is the console output when this script runs?"`, `question` = `"Analyze the custom context manager below: What is the console output when this script runs?"`
+    - *Use*: `description` / `scenario` = `"Analyze the custom context manager below:"`, `question` = `"What is the console output when this script runs?"`
 - **Back (Answer)**: Use this as the core Reference Solution (`solution_python` and `expected_output`) and concept Deep Dive.
 
 ### Task 3: Create the Exercise `.py` File
@@ -72,10 +78,13 @@ import pandas as pd
 
 def get_exercise():
     return {
+        "levels": ["mid"],  # Required metadata: one or more of "entry", "mid", "senior"
+        "tags": ["python-core", "python", "mcq", "<topic-tag>"],  # Lowercase kebab-case tags
         "title": "Title mapped from Anki context",
         "subtitle": "<tag>",
-        "description": "Anki Front - expanded into a business/interview scenario",
+        "description": "Problem context/setup only (no question text) — synced with interview_stages[0]['scenario']",
         "difficulty_level": "mid",
+        "render_mode": "mcq",
         "source_inspiration": "Anki Deck",
         "data": None, # If the scenario includes a code snippet or requires a pd.DataFrame(...), place it here. If there is a code snippet, format it as a raw string like \"\"\"\\code...\"\"\". Set to None ONLY if there is absolutely no data or code snippet.
         "hide_data": False, # Optional: Set to True ONLY if data is None. If you put a code snippet or dataframe in data, keep this False or omit it so it renders under "Sample Data" (the UI will automatically display "No specific code required.").
@@ -90,7 +99,7 @@ def get_exercise():
         # FOR BOTH python_system and python_coding:
         "mcq_questions": [
              {
-                 "question": "Conceptual probe (UI may hide this if redundant with scenario)",
+                 "question": "Standalone question only (always rendered as Q1:/Q2: above the MCQ options — do not repeat scenario setup)",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "Wrong", "is_correct": False},
@@ -108,7 +117,7 @@ def get_exercise():
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "Anki Front - identically copied from the description key",
+                "scenario": "Problem context/setup only — identically copied from description (never duplicate the MCQ question here)",
                 "hint": "Thoughtful, conceptual hint pointing to the underlying mechanism",
                 "data": None,
                 "hide_data": False,

@@ -126,6 +126,7 @@ def get_exercise():
 4. MCQs test **conceptual/architectural knowledge** that complements the coding stages:
    - Stage tests coding skill → MCQ tests understanding of the "why"
    - Example: Stage codes a cumulative sum → MCQ asks about star schema design
+5. **No Scenario/Question Duplication**: Keep `scenario` (and `description`) focused on business/technical context and setup, and keep `mcq_questions[i]["question"]` focused strictly on the standalone question—never duplicate setup text inside `question` or embed the MCQ question inside `scenario`.
 
 ---
 

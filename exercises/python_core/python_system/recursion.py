@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'recursion', 'python-internals'],
         "title": "Recursion Depth Limits",
         "subtitle": "recursion",
-        "description": "Consider the following Python code snippet:\n\nBased on the code, which of the given statements is accurate regarding its performance?",
+        "description": "Consider the following Python code snippet:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """\
@@ -41,7 +41,7 @@ def calculate_factorial(n):
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "Consider the following Python code snippet:\n\nBased on the code, which of the given statements is accurate regarding its performance?",
+                "scenario": "Consider the following Python code snippet:",
                 "hint": "Consider how Python handles the call stack and whether it supports Tail Call Optimization.",
                 "data": """\
 def calculate_factorial(n):

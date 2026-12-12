@@ -14,7 +14,7 @@ def _all_de_architecture_modules():
 
 def _all_mcq_modules():
     modules = []
-    for folder in ("de_architecture", "de_python_engineering", "sql_and_pandas", "real_world_scenarios"):
+    for folder in ("python_core", "de_architecture", "de_python_engineering", "sql_and_pandas", "real_world_scenarios"):
         modules.extend(get_exercise_modules(folder))
     return modules
 
@@ -107,24 +107,73 @@ if _sql_cases:
 
 
 def test_mcq_schema_integrity():
-    """Validate that every MCQ across DE Core, SQL & Pandas, and Real-World Scenarios is well-formed."""
+    """Validate that every MCQ across Python Core, DE Core, SQL & Pandas, and Real-World Scenarios is well-formed."""
     modules = _all_mcq_modules()
     assert len(modules) > 0
 
     for exercise_key, module in modules:
         ex = module.get_exercise()
         mcqs = ex.get("mcq_questions", [])
-        if ex.get("render_mode") == "mcq":
+        if ex.get("render_mode") == "mcq" or exercise_key.startswith("python_core > "):
             assert len(mcqs) > 0, f"MCQ-primary exercise {exercise_key} has no mcq_questions"
         for idx, mcq in enumerate(mcqs):
-            assert mcq.get("question"), f"{exercise_key} MCQ #{idx} missing question"
+            question = (mcq.get("question") or "").strip()
+            assert question, f"{exercise_key} MCQ #{idx} missing question"
+            assert question.lower() != "select correct answers:", f"{exercise_key} MCQ #{idx} uses placeholder question"
             assert mcq.get("explanation"), f"{exercise_key} MCQ #{idx} missing explanation"
             options = mcq.get("options", [])
             assert len(options) == 4, f"{exercise_key} MCQ #{idx} must have 4 options"
             correct = [o for o in options if o.get("is_correct")]
-            assert len(correct) == 1, f"{exercise_key} MCQ #{idx} must have exactly 1 correct option"
+            if exercise_key.startswith("python_core > "):
+                assert len(correct) >= 1, f"{exercise_key} MCQ #{idx} must have at least 1 correct option"
+            else:
+                assert len(correct) == 1, f"{exercise_key} MCQ #{idx} must have exactly 1 correct option"
             labels = [o.get("label") for o in options]
             assert labels == ["A", "B", "C", "D"], f"{exercise_key} MCQ #{idx} invalid labels: {labels}"
+
+
+def test_mcq_ui_renders_prefixed_questions_for_single_and_multi_mcqs():
+    """Ensure both Python (Core) and DE Architecture MCQs render Q1:/Q2: prompts above options."""
+    import os
+    from streamlit.testing.v1 import AppTest
+
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+    def _run_render(key, category, stage=1):
+        app_code = (
+            f"import os, streamlit as st\n"
+            f"os.chdir({project_root!r})\n"
+            f"from core import ExerciseManager\n"
+            f"from ui_components import render_exercise\n"
+            f"em = ExerciseManager()\n"
+            f"st.session_state['stage_{key}'] = {stage}\n"
+            f"render_exercise(em.exercises[{key!r}], {key!r}, {category!r})\n"
+        )
+        return AppTest.from_string(app_code, default_timeout=15).run()
+
+    # Single-question Python (Core) exercise must show Q1: prefix + question
+    at_py = _run_render("python_core > python_system > aliasing", "Python (Core)", stage=1)
+    py_markdowns = [m.value for m in at_py.markdown]
+    assert any("#### Q1: What will be the output of `print(sample1.get_data())`?" in m for m in py_markdowns)
+
+    # Multi-question DE Architecture stage must show Q1: and Q2:
+    at_de_s1 = _run_render(
+        "de_architecture > entry_de > format_tradeoffs_basics",
+        "DE Architecture & Formats (MCQ)",
+        stage=1,
+    )
+    de_s1_markdowns = [m.value for m in at_de_s1.markdown]
+    assert any(m.startswith("#### Q1: Why does Parquet") for m in de_s1_markdowns)
+    assert any(m.startswith("#### Q2: When is JSONL") for m in de_s1_markdowns)
+
+    # Single-question DE Architecture stage (Stage 3) must also include Q1: prefix
+    at_de_s3 = _run_render(
+        "de_architecture > entry_de > format_tradeoffs_basics",
+        "DE Architecture & Formats (MCQ)",
+        stage=3,
+    )
+    de_s3_markdowns = [m.value for m in at_de_s3.markdown]
+    assert any(m.startswith("#### Q1: For a modern cloud data lake") for m in de_s3_markdowns)
 
 
 def test_split_de_categories_are_mode_pure():

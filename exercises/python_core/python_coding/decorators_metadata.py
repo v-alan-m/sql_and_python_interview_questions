@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'decorators', 'functions'],
         "title": "Preserving Function Metadata in Decorators",
         "subtitle": "decorators",
-        "description": "You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Look at the code:\n\nWhat does the print statement currently output, and how do you fix it at the system level?",
+        "description": "You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Analyze the code below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """import functools
@@ -64,7 +64,7 @@ This creates a seamless illusion: the function behaves with the new wrapper logi
             {
                 "stage_number": 1,
                 "title": "Preserving Function Metadata in Decorators",
-                "scenario": "You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Look at the code:\n\nWhat does the print statement currently output, and how do you fix it at the system level?",
+                "scenario": "You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Analyze the code below:",
                 "hint": "Decorators fundamentally replace the target function with the wrapper function. How do you copy the metadata from the original function back to the wrapper?",
                 "data": """import functools
 

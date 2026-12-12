@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'oop', 'metaclasses'],
         "title": "Metaclasses and the Singleton Pattern",
         "subtitle": "metaclasses",
-        "description": "Consider the following code utilizing a metaclass:\n\nWhat is the underlying mechanism that ensures `db1 is db2` evaluates to True?",
+        "description": "Consider the following Singleton implementation utilizing a metaclass:",
         "difficulty_level": "hard",
         "source_inspiration": "Anki Deck",
         "data": """class SingletonMeta(type):
@@ -46,7 +46,7 @@ Therefore, `db1` and `db2` both point to the exact same memory address.
         
         "mcq_questions": [
              {
-                 "question": "What is the underlying mechanism that ensures `db1 is db2` evaluates to True in the provided Singleton metaclass code?",
+                 "question": "What is the underlying mechanism that ensures `db1 is db2` evaluates to True?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "The metaclass overrides __init__ to clear previously allocated memory blocks.", "is_correct": False},
@@ -62,7 +62,7 @@ Therefore, `db1` and `db2` both point to the exact same memory address.
             {
                 "stage_number": 1,
                 "title": "Metaclasses and the Singleton Pattern",
-                "scenario": "Consider the following code utilizing a metaclass:\n\nWhat is the underlying mechanism that ensures `db1 is db2` evaluates to True?",
+                "scenario": "Consider the following Singleton implementation utilizing a metaclass:",
                 "hint": "When you call `Database()`, which method of the metaclass gets invoked? Does `__new__` execute first, or does the metaclass intercept it?",
                 "data": """class SingletonMeta(type):
     _instances = {}

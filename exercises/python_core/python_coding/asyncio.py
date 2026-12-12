@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'concurrency', 'asyncio'],
         "title": "Asyncio Execution Model",
         "subtitle": "asyncio",
-        "description": "Consider an asynchronous Python script handling API requests using asyncio. When the interpreter encounters an `await` expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?",
+        "description": "Consider an asynchronous Python script handling API requests using asyncio.",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": None,
@@ -29,7 +29,7 @@ Control is immediately handed back to the **Event Loop**. The event loop then lo
         
         "mcq_questions": [
              {
-                 "question": "Consider an asynchronous Python script handling API requests using asyncio. When the interpreter encounters an await expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?",
+                 "question": "When the interpreter encounters an `await` expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "The current thread is blocked entirely until the I/O operation completes, mimicking synchronous execution.", "is_correct": False},
@@ -45,7 +45,7 @@ Control is immediately handed back to the **Event Loop**. The event loop then lo
             {
                 "stage_number": 1,
                 "title": "Asyncio Execution Model",
-                "scenario": "Consider an asynchronous Python script handling API requests using asyncio. When the interpreter encounters an `await` expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?",
+                "scenario": "Consider an asynchronous Python script handling API requests using asyncio.",
                 "hint": "Think about how asyncio differs from multi-threading. Does it spawn new OS threads, or does it multiplex within a single thread?",
                 "data": None,
                 "hide_data": True,

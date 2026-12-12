@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'decorators', 'functions'],
         "title": "Decorators",
         "subtitle": "Decorators",
-        "description": """You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Look at the code:\n\nWhat does the print statement currently output, and how do you fix it at the system level?\n\n""",
+        "description": "You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Analyze the code below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """\
@@ -41,7 +41,7 @@ Always mandate the use of `functools.wraps` in code reviews to ensure logs, stac
 
         "mcq_questions": [
              {
-                 "question": """You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Look at the code:\n\nWhat does the print statement currently output, and how do you fix it at the system level?\n\n""",
+                 "question": "What does the print statement currently output, and how do you fix it at the system level?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """Output: calculate_tax. Fix: No fix needed.""", "is_correct": False},
@@ -57,11 +57,7 @@ Always mandate the use of `functools.wraps` in code reviews to ensure logs, stac
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Look at the code:
-
-What does the print statement currently output, and how do you fix it at the system level?
-
-""",
+                "scenario": "You are writing a logging decorator for a framework, but users complain that their function docstrings and names are disappearing. Analyze the code below:",
                 "hint": "When a decorator wraps a function, what happens to the original function's name and docstring unless explicitly preserved?",
                 "data": """\
 import functools

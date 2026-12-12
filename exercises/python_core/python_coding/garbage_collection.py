@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'memory', 'garbage-collection'],
         "title": "Cyclic Garbage Collection",
         "subtitle": "garbage-collection",
-        "description": "In Python, standard memory management relies heavily on reference counting. However, which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?",
+        "description": "In Python, standard memory management relies heavily on reference counting alongside a generational cyclic garbage collector.",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": None,
@@ -30,7 +30,7 @@ To solve this, CPython includes a supplemental **generational cyclic garbage col
         
         "mcq_questions": [
              {
-                 "question": "In Python, standard memory management relies heavily on reference counting. However, which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?",
+                 "question": "Which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "A large list of immutable integers being repeatedly overwritten.", "is_correct": False},
@@ -46,7 +46,7 @@ To solve this, CPython includes a supplemental **generational cyclic garbage col
             {
                 "stage_number": 1,
                 "title": "Cyclic Garbage Collection",
-                "scenario": "In Python, standard memory management relies heavily on reference counting. However, which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?",
+                "scenario": "In Python, standard memory management relies heavily on reference counting alongside a generational cyclic garbage collector.",
                 "hint": "Consider what happens when reference counting fails. Reference counting goes to zero when an object has no references. What if two unreachable objects reference each other?",
                 "data": None,
                 "hide_data": True,

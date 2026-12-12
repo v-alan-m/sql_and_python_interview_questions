@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'concurrency', 'gil', 'threading'],
         "title": "The Global Interpreter Lock (GIL)",
         "subtitle": "threading",
-        "description": "Which of the given statements is true regarding Pythons Global Interpreter Lock (GIL)?",
+        "description": "Review Python's Global Interpreter Lock (GIL) and its impact on multi-threaded execution.",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": None,
@@ -18,7 +18,7 @@ def get_exercise():
         "big_o_explanation": "N/A - This is an architectural limitation, not an algorithmic complexity.",
         "mcq_questions": [
              {
-                 "question": "Which of the given statements is true regarding Pythons Global Interpreter Lock (GIL)?",
+                 "question": "Which of the given statements is true regarding Python's Global Interpreter Lock (GIL)?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "The GIL allows Python to efficiently utilize multi-core processors.", "is_correct": False},
@@ -33,7 +33,7 @@ def get_exercise():
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "Which of the given statements is true regarding Pythons Global Interpreter Lock (GIL)?",
+                "scenario": "Review Python's Global Interpreter Lock (GIL) and its impact on multi-threaded execution.",
                 "hint": "Think about the main criticism of Python's threading model when dealing with heavy CPU tasks.",
                 "data": None,
                 "hide_data": True,

@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'generators', 'iterators', 'memory'],
         "title": "Generators",
         "subtitle": "Generators",
-        "description": """What is the output of the following script that uses a generator function?\n\n""",
+        "description": "Analyze the script below that uses a generator function:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """\
@@ -38,7 +38,7 @@ Here is the step-by-step execution breakdown:
 
         "mcq_questions": [
              {
-                 "question": """What is the output of the following script that uses a generator function?\n\n""",
+                 "question": "What is the output of this script?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """1""", "is_correct": False},
@@ -54,9 +54,7 @@ Here is the step-by-step execution breakdown:
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """What is the output of the following script that uses a generator function?
-
-""",
+                "scenario": "Analyze the script below that uses a generator function:",
                 "hint": "Evaluate how the 'yield' keyword suspends a function's execution state, and how 'next()' resumes it.",
                 "data": """\
 def count_up_to(max):

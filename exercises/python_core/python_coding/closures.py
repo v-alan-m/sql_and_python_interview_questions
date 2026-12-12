@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'closures', 'scoping', 'functions'],
         "title": "Lexical Scoping and Closures",
         "subtitle": "closures",
-        "description": "Consider the following Python code:\nWhat will be the value of the result after executing the above code?",
+        "description": "Consider the following Python code:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """def outer_func(x):
@@ -55,7 +55,7 @@ Closures are the foundational mechanism that allows function decorators to work 
             {
                 "stage_number": 1,
                 "title": "Lexical Scoping and Closures",
-                "scenario": "Consider the following Python code:\nWhat will be the value of the result after executing the above code?",
+                "scenario": "Consider the following Python code:",
                 "hint": "Notice that `outer_func(5)` returns a function. The `(3)` immediately calls that returned function. What value of `x` does `inner_func` remember?",
                 "data": """def outer_func(x):
     def inner_func(y):

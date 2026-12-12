@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'built-ins', 'python-internals'],
         "title": "Built Ins",
         "subtitle": "Built Ins",
-        "description": """What does the following print function call output to the console?\n\n""",
+        "description": "Analyze the `print()` function call below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """\
@@ -28,7 +28,7 @@ Combining these behaviors, the items are joined by hyphens, and the exclamation 
 
         "mcq_questions": [
              {
-                 "question": """What does the following print function call output to the console?\n\n""",
+                 "question": "What does the following `print()` function call output to the console?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """python-is-fun!""", "is_correct": True},
@@ -44,9 +44,7 @@ Combining these behaviors, the items are joined by hyphens, and the exclamation 
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """What does the following print function call output to the console?
-
-""",
+                "scenario": "Analyze the `print()` function call below:",
                 "hint": "Remember that print() accepts multiple positional arguments and specific keyword arguments to control its formatting behavior.",
                 "data": """\
 print('python', 'is', 'fun', sep='-', end='!')""",

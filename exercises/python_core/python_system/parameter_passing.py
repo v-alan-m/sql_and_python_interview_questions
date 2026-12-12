@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'memory', 'references', 'functions'],
         "title": "Parameter Passing",
         "subtitle": "Parameter Passing",
-        "description": """How are arguments passed to functions in Python?\n\n""",
+        "description": "Analyze the function argument passing behavior shown below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": "No specific code required.",
@@ -27,7 +27,7 @@ Here is the breakdown of why this happens:
 
         "mcq_questions": [
              {
-                 "question": """How are arguments passed to functions in Python?\n\n""",
+                 "question": "How are arguments passed to functions in Python?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """Always by value; a copy of the argument is passed, and the original is never modified.""", "is_correct": False},
@@ -43,9 +43,7 @@ Here is the breakdown of why this happens:
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """How are arguments passed to functions in Python?
-
-""",
+                "scenario": "Analyze the function argument passing behavior shown below:",
                 "hint": "Focus on how Python treats object references under the hood, specifically the difference between mutable and immutable objects when passed to a local namespace.",
                 "data": "No specific code required.",
                 "evaluation_criteria": ["Understanding of pass-by-assignment", "Ability to distinguish mutable vs immutable behavior", "Clarity on namespace bindings"],

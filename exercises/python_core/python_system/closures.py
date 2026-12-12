@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'closures', 'scoping', 'functions'],
         "title": "Lexical Closures",
         "subtitle": "closures",
-        "description": "Consider the following Python code:\n\nWhat will be the value of the result after executing the above code?",
+        "description": "Consider the following Python code:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """def outer_func(x):
@@ -38,7 +38,7 @@ result = outer_func(5)(3)""",
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "Consider the following Python code:\n\nWhat will be the value of the result after executing the above code?",
+                "scenario": "Consider the following Python code:",
                 "hint": "Consider what value `outer_func(5)` returns, and what variables that returned function remembers from its environment.",
                 "data": """def outer_func(x):
     def inner_func(y):

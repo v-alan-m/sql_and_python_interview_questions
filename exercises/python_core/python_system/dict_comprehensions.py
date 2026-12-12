@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'comprehensions', 'hash-maps', 'data-structures'],
         "title": "Dictionary Comprehensions",
         "subtitle": "comprehensions",
-        "description": "What is the content of new_dict after this dictionary comprehension runs?",
+        "description": "Analyze the dictionary comprehension below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """keys = ['a', 'b', 'c', 'd']
@@ -20,7 +20,7 @@ new_dict = {k: v*v for k, v in zip(keys, values) if v % 2 == 0}""",
         "big_o_explanation": "O(n) - A single pass over the lists of length n.",
         "mcq_questions": [
              {
-                 "question": "What is the content of new_dict after this dictionary comprehension runs?",
+                 "question": "What is the content of `new_dict` after this dictionary comprehension runs?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "{'a': 1, 'b': 4, 'c': 9, 'd': 16}", "is_correct": False},
@@ -35,7 +35,7 @@ new_dict = {k: v*v for k, v in zip(keys, values) if v % 2 == 0}""",
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "What is the content of new_dict after this dictionary comprehension runs?",
+                "scenario": "Analyze the dictionary comprehension below:",
                 "hint": "First evaluate the `zip` pairing, then apply the `if` filter, and finally calculate the key-value mapping `k: v*v`.",
                 "data": """keys = ['a', 'b', 'c', 'd']
 values = [1, 2, 3, 4]

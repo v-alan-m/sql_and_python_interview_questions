@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'recursion', 'python-internals'],
         "title": "Recursion and Stack Limits",
         "subtitle": "recursion",
-        "description": "Consider the following Python code snippet:\nBased on the code, which of the given statements is accurate regarding its performance?",
+        "description": "Consider the following recursive factorial Python code snippet:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """def calculate_factorial(n):
@@ -36,7 +36,7 @@ Furthermore, Python **does not support Tail Call Optimization (TCO)**. Even if y
         
         "mcq_questions": [
              {
-                 "question": "Based on the factorial recursion code, which of the given statements is accurate regarding its performance?",
+                 "question": "Based on the code, which of the given statements is accurate regarding its performance?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "The code has optimal performance for calculating factorials of large numbers.", "is_correct": False},
@@ -52,7 +52,7 @@ Furthermore, Python **does not support Tail Call Optimization (TCO)**. Even if y
             {
                 "stage_number": 1,
                 "title": "Recursion and Stack Limits",
-                "scenario": "Consider the following Python code snippet:\nBased on the code, which of the given statements is accurate regarding its performance?",
+                "scenario": "Consider the following recursive factorial Python code snippet:",
                 "hint": "Unlike functional languages like Haskell or Elixir, Python does not natively optimize tail recursion. What happens to the C call stack if `n` is 10,000?",
                 "data": """def calculate_factorial(n):
     if n == 0 or n == 1:

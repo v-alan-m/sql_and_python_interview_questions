@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'control-flow'],
         "title": "Control Flow and Iteration",
         "subtitle": "control-flow",
-        "description": "What will be the output of the following Python code?",
+        "description": "Consider the following Python code calculating total scores:",
         "difficulty_level": "easy",
         "source_inspiration": "Anki Deck",
         "data": """def calculate_total_score(scores):
@@ -45,7 +45,7 @@ The final accumulated total is `160`.
         
         "mcq_questions": [
              {
-                 "question": "What will be the output of the provided Python code calculating total scores?",
+                 "question": "What will be the output of the provided Python code?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "145", "is_correct": False},
@@ -61,7 +61,7 @@ The final accumulated total is `160`.
             {
                 "stage_number": 1,
                 "title": "Control Flow and Iteration",
-                "scenario": "What will be the output of the following Python code?",
+                "scenario": "Consider the following Python code calculating total scores:",
                 "hint": "Trace the loop step by step. If a number is even, double it and add it. If it is odd, add it as-is.",
                 "data": """def calculate_total_score(scores):
     total = 0

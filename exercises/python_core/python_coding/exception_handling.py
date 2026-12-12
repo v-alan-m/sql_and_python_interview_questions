@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'exceptions', 'control-flow'],
         "title": "Exception Handling and the Finally Block",
         "subtitle": "exception-handling",
-        "description": "What will be the output of the following function call?",
+        "description": "Analyze the function below, which includes a return statement inside a `finally` block:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """def fetch_data():
@@ -40,7 +40,7 @@ As a lead engineer, you should **never** place `return` statements inside a `fin
         
         "mcq_questions": [
              {
-                 "question": "What will be the output of the provided function call containing a return statement inside the finally block?",
+                 "question": "What will be the output of the provided function call?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "Try Block", "is_correct": False},
@@ -56,7 +56,7 @@ As a lead engineer, you should **never** place `return` statements inside a `fin
             {
                 "stage_number": 1,
                 "title": "Exception Handling and the Finally Block",
-                "scenario": "What will be the output of the following function call?",
+                "scenario": "Analyze the function below, which includes a return statement inside a `finally` block:",
                 "hint": "Consider the execution guarantee of the `finally` block. If `finally` contains a return statement, how does it interact with return statements triggered earlier in the `try` block?",
                 "data": """def fetch_data():
     try:

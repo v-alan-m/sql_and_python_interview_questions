@@ -207,6 +207,34 @@ def test_preset_selection_syncs_checkboxes_and_duration_without_warnings():
     at.button(key="clear_all_selected_btn").click().run()
     assert list(at.warning) == []
     assert at.checkbox(key="chk_sql_and_pandas > left_join_filters").value is False
+    assert at.button(key="start_quiz_btn").disabled is True
+
+
+def test_start_quiz_button_disabled_state_and_launch():
+    from streamlit.testing.v1 import AppTest
+
+    app_code = (
+        f"import os\n"
+        f"os.chdir({PROJECT_ROOT!r})\n"
+        f"from core import ExerciseManager\n"
+        f"from quiz import QuizApp\n"
+        f"from styles import inject_custom_css\n"
+        f"inject_custom_css()\n"
+        f"QuizApp(ExerciseManager()).render()\n"
+    )
+    at = AppTest.from_string(app_code, default_timeout=15).run()
+    assert at.button(key="start_quiz_btn").disabled is True
+    assert at.button(key="clear_all_selected_btn").disabled is True
+
+    # Selecting a single checkbox immediately enables Start Quiz and Clear All
+    at.checkbox(key="chk_sql_and_pandas > left_join_filters").set_value(True).run()
+    assert at.button(key="start_quiz_btn").disabled is False
+    assert at.button(key="clear_all_selected_btn").disabled is False
+
+    # Clicking Start Quiz transitions to execution mode
+    at.button(key="start_quiz_btn").click().run()
+    assert at.session_state["quiz_state"] == "execution"
+    assert at.session_state["selected_quiz_exercises"] == ["sql_and_pandas > left_join_filters"]
 
 
 def test_sidebar_radio_css_supports_multiline_labels_with_padding():

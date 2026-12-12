@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'concurrency', 'threading'],
         "title": "Daemon Threads",
         "subtitle": "threading",
-        "description": "In Python's threading module, what is the primary consequence of setting a thread as a \"daemon\" thread?",
+        "description": "Review how Python's `threading` module handles daemon threads during program shutdown.",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": None,
@@ -33,7 +33,7 @@ def get_exercise():
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "In Python's threading module, what is the primary consequence of setting a thread as a \"daemon\" thread?",
+                "scenario": "Review how Python's `threading` module handles daemon threads during program shutdown.",
                 "hint": "Consider what happens to the main program when all non-daemon threads have finished executing.",
                 "data": None,
                 "hide_data": True,

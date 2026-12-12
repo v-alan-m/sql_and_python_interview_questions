@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'context-managers', 'resource-management'],
         "title": "Context Managers",
         "subtitle": "Context Managers",
-        "description": """Analyze the custom context manager below:\n\nWhat is the console output when this script runs?\n\n""",
+        "description": "Analyze the custom context manager below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """\
@@ -40,7 +40,7 @@ As a lead, leveraging custom context managers is the cleanest way to abstract aw
 
         "mcq_questions": [
              {
-                 "question": """Analyze the custom context manager below:\n\nWhat is the console output when this script runs?\n\n""",
+                 "question": "What is the console output when this script runs?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """A standard ValueError traceback crashing the program.""", "is_correct": False},
@@ -56,11 +56,7 @@ As a lead, leveraging custom context managers is the cleanest way to abstract aw
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """Analyze the custom context manager below:
-
-What is the console output when this script runs?
-
-""",
+                "scenario": "Analyze the custom context manager below:",
                 "hint": "Look at the return value of the __exit__ method. How does Python handle exceptions inside a 'with' block based on that boolean?",
                 "data": """\
 class SuppressError:

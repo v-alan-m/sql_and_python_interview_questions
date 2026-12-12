@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'decorators', 'functions'],
         "title": "Decorator Fundamentals",
         "subtitle": "decorators",
-        "description": "Which of the given statements about Python decorators is true?",
+        "description": "Review how Python decorators wrap and extend functions.",
         "difficulty_level": "easy",
         "source_inspiration": "Anki Deck",
         "data": None,
@@ -45,7 +45,7 @@ Because Python functions are first-class objects, a decorator is simply a higher
             {
                 "stage_number": 1,
                 "title": "Decorator Fundamentals",
-                "scenario": "Which of the given statements about Python decorators is true?",
+                "scenario": "Review how Python decorators wrap and extend functions.",
                 "hint": "Think about why decorators are used. Are they strictly limited to certain functions, or are they a general-purpose design pattern?",
                 "data": None,
                 "hide_data": True,

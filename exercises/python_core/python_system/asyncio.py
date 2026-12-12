@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'concurrency', 'asyncio'],
         "title": "Asyncio",
         "subtitle": "Asyncio",
-        "description": """Consider an asynchronous Python script handling API requests using asyncio. When the interpreter encounters an await expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?\n\n""",
+        "description": "Consider the asynchronous Python script below handling API requests using asyncio:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": "No specific code required.",
@@ -26,7 +26,7 @@ This model allows a single Python thread to handle tens of thousands of concurre
 
         "mcq_questions": [
              {
-                 "question": """Consider an asynchronous Python script handling API requests using asyncio. When the interpreter encounters an await expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?\n\n""",
+                 "question": "When the interpreter encounters an `await` expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """The current thread is blocked entirely until the I/O operation completes, mimicking synchronous execution.""", "is_correct": False},
@@ -42,9 +42,7 @@ This model allows a single Python thread to handle tens of thousands of concurre
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """Consider an asynchronous Python script handling API requests using asyncio. When the interpreter encounters an await expression (e.g., `await fetch_data()`), what happens behind the scenes at the system level?
-
-""",
+                "scenario": "Consider the asynchronous Python script below handling API requests using asyncio:",
                 "hint": "Asyncio runs on a single thread. How does it manage to handle multiple network requests concurrently without blocking?",
                 "data": "No specific code required.",
                 "evaluation_criteria": ["Deep understanding of Event Loops and Cooperative Multitasking", "Differentiating Asyncio from Multithreading", "Scalability architecture"],

@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'data-structures', 'hash-maps'],
         "title": "Data Structures",
         "subtitle": "Data Structures",
-        "description": """What is the primary performance benefit of using a set instead of a list to check for the existence of an item?\n\n""",
+        "description": "Compare membership lookups using a `set` versus a `list` in the snippet below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": "No specific code required.",
@@ -27,7 +27,7 @@ While sets consume slightly more memory due to hash table overhead (sparse array
 
         "mcq_questions": [
              {
-                 "question": """What is the primary performance benefit of using a set instead of a list to check for the existence of an item?\n\n""",
+                 "question": "What is the primary performance benefit of using a set instead of a list to check for the existence of an item?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """Sets consume significantly less memory for the same number of elements.""", "is_correct": False},
@@ -43,9 +43,7 @@ While sets consume slightly more memory due to hash table overhead (sparse array
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """What is the primary performance benefit of using a set instead of a list to check for the existence of an item?
-
-""",
+                "scenario": "Compare membership lookups using a `set` versus a `list` in the snippet below:",
                 "hint": "Think about how Python sets are implemented under the hood. Do they rely on contiguous memory arrays, or something else?",
                 "data": "No specific code required.",
                 "evaluation_criteria": ["Knowledge of internal memory structures (Hash Tables vs Arrays)", "Time complexity analysis capabilities", "Trade-off evaluation (Time vs Memory)"],

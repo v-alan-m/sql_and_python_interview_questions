@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'sets', 'data-structures'],
         "title": "Set Operations and Intersections",
         "subtitle": "sets",
-        "description": "What is the result of the following set operations?",
+        "description": "Analyze the set operations in the snippet below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """s1 = {10, 20, 30, 40}
@@ -21,7 +21,7 @@ print(result)""",
         "big_o_explanation": "O(N) - Set operations run in O(len(s1) + len(s2)) time.",
         "mcq_questions": [
              {
-                 "question": "What is the result of the following set operations?",
+                 "question": "What is the result of these set operations?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "{10, 20, 50, 60}", "is_correct": True},
@@ -36,7 +36,7 @@ print(result)""",
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "What is the result of the following set operations?",
+                "scenario": "Analyze the set operations in the snippet below:",
                 "hint": "Calculate the Union `|` first, then calculate the Intersection `&`, and finally subtract the two sets.",
                 "data": """s1 = {10, 20, 30, 40}
 s2 = {30, 40, 50, 60}

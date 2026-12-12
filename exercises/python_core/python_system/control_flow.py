@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'control-flow'],
         "title": "Control Flow and State Tracking",
         "subtitle": "control-flow",
-        "description": "What will be the output of the following Python code?",
+        "description": "Consider the following Python code:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """def calculate_total_score(scores):
@@ -44,7 +44,7 @@ print(result)""",
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "What will be the output of the following Python code?",
+                "scenario": "Consider the following Python code:",
                 "hint": "Walk through the loop, noting the total when each score (even vs. odd) is processed.",
                 "data": """def calculate_total_score(scores):
     total = 0

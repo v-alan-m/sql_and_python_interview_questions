@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'context-managers', 'resource-management'],
         "title": "Context Managers and Exception Suppression",
         "subtitle": "context-managers",
-        "description": "Analyze the custom context manager below:\n\nWhat is the console output when this script runs?",
+        "description": "Analyze the custom context manager below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """class SuppressError:
@@ -44,7 +44,7 @@ In this code, `int("Not a number")` throws a `ValueError`. The `__exit__` method
         
         "mcq_questions": [
              {
-                 "question": "What is the console output when the provided custom context manager script runs?",
+                 "question": "What is the console output when this script runs?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "A standard ValueError traceback crashing the program.", "is_correct": False},
@@ -60,7 +60,7 @@ In this code, `int("Not a number")` throws a `ValueError`. The `__exit__` method
             {
                 "stage_number": 1,
                 "title": "Context Managers and Exception Suppression",
-                "scenario": "Analyze the custom context manager below:\n\nWhat is the console output when this script runs?",
+                "scenario": "Analyze the custom context manager below:",
                 "hint": "Look at what the `__exit__` method returns when a `ValueError` is encountered. How does Python interpret a `True` return value from `__exit__`?",
                 "data": """class SuppressError:
     def __enter__(self):

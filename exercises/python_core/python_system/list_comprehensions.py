@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'comprehensions', 'data-structures'],
         "title": "List Comprehensions and Filtering",
         "subtitle": "comprehensions",
-        "description": "Given a list of dictionaries representing student records, how can you extract the names of students who scored above 90 in their mathematics exam?",
+        "description": "You are given a list of dictionaries representing student records below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """\
@@ -24,7 +24,7 @@ records = [
         "big_o_explanation": "O(n) - The list comprehension iterates through the `records` list once, evaluating the condition and mapping the output.",
         "mcq_questions": [
              {
-                 "question": "Select Correct Answers:",
+                 "question": "Which list comprehension correctly extracts the names of students who scored above 90 in their mathematics exam?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "[student['name'] for student in records if student['math_score'] > 90]", "is_correct": True},
@@ -39,7 +39,7 @@ records = [
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "Given a list of dictionaries representing student records, how can you extract the names of students who scored above 90 in their mathematics exam?",
+                "scenario": "You are given a list of dictionaries representing student records below:",
                 "hint": "Review the syntax for list comprehensions: `[expression for item in iterable if condition]`.",
                 "data": """\
 records = [

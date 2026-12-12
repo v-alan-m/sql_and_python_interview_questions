@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'memory', 'garbage-collection'],
         "title": "Garbage Collection",
         "subtitle": "Garbage Collection",
-        "description": """In Python, standard memory management relies heavily on reference counting. However, which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?\n\n""",
+        "description": "In Python, standard memory management relies heavily on reference counting alongside a generational cyclic garbage collector. Analyze the example below:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": "No specific code required.",
@@ -25,7 +25,7 @@ While recursive calls cause a stack overflow and file connections leak file desc
 
         "mcq_questions": [
              {
-                 "question": """In Python, standard memory management relies heavily on reference counting. However, which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?\n\n""",
+                 "question": "Which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """A large list of immutable integers being repeatedly overwritten.""", "is_correct": False},
@@ -41,9 +41,7 @@ While recursive calls cause a stack overflow and file connections leak file desc
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """In Python, standard memory management relies heavily on reference counting. However, which of the following scenarios specifically requires Python's generational cyclic garbage collector to intervene to prevent memory leaks?
-
-""",
+                "scenario": "In Python, standard memory management relies heavily on reference counting alongside a generational cyclic garbage collector. Analyze the example below:",
                 "hint": "Standard reference counting fails when objects hold references to each other but are disconnected from the main program scope.",
                 "data": "No specific code required.",
                 "evaluation_criteria": ["Deep understanding of Python memory management", "Ability to diagnose memory leaks", "Knowledge of Reference Counting vs Generational GC"],

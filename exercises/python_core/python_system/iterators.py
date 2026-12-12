@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'iterators', 'generators'],
         "title": "Custom Iterators and the Iteration Protocol",
         "subtitle": "iterators",
-        "description": "Consider the following Python code:\n\nWhat will be the value of the result after executing the above code?",
+        "description": "Consider the following Python code:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """class CustomIterator:
@@ -49,7 +49,7 @@ result = sum(numbers)""",
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "Consider the following Python code:\n\nWhat will be the value of the result after executing the above code?",
+                "scenario": "Consider the following Python code:",
                 "hint": "Trace the values yielded by `__next__` until `StopIteration` is raised.",
                 "data": """class CustomIterator:
     def __init__(self, limit):

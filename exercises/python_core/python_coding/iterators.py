@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'iterators', 'generators'],
         "title": "Custom Iterators and Magic Methods",
         "subtitle": "iterators",
-        "description": "Consider the following Python code:\nWhat will be the value of the result after executing the above code?",
+        "description": "Consider the following custom iterator code:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """class CustomIterator:
@@ -57,7 +57,7 @@ The `sum()` function accumulates these values: `2 + 4 + 6 + 8 + 10 = 30`.
         
         "mcq_questions": [
              {
-                 "question": "What will be the value of the result after executing the custom iterator code?",
+                 "question": "What will be the value of the result after executing the code?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": "20", "is_correct": False},
@@ -73,7 +73,7 @@ The `sum()` function accumulates these values: `2 + 4 + 6 + 8 + 10 = 30`.
             {
                 "stage_number": 1,
                 "title": "Custom Iterators and Magic Methods",
-                "scenario": "Consider the following Python code:\nWhat will be the value of the result after executing the above code?",
+                "scenario": "Consider the following custom iterator code:",
                 "hint": "Walk through the `__next__` method calls. What values are yielded before `self.current` hits or exceeds the `limit` of 10?",
                 "data": """class CustomIterator:
     def __init__(self, limit):

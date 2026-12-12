@@ -341,9 +341,78 @@ class QuizApp:
             background-color: rgba(255, 255, 255, 0.8) !important;
             border-color: rgba(255, 255, 255, 0.8) !important;
         }
+        /* Top filter bar + full-height Start Quiz CTA alignment */
+        .st-key-quiz_top_controls div[data-testid="stHorizontalBlock"] {
+            align-items: stretch !important;
+        }
+        /* Keep Row 1 widget labels single-line so all inputs share an exact top baseline (1.75rem below top) */
+        .st-key-quiz_top_controls label[data-testid="stWidgetLabel"] {
+            min-height: 1.5rem !important;
+            height: 1.5rem !important;
+            margin-bottom: 0.25rem !important;
+            overflow: hidden !important;
+        }
+        .st-key-quiz_top_controls label[data-testid="stWidgetLabel"] > div {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            overflow: hidden !important;
+        }
+        .st-key-quiz_top_controls label[data-testid="stWidgetLabel"] p {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+            line-height: 1.5rem !important;
+        }
+        /* Stretch Row 2 action buttons to uniform height so Clear All reaches the bottom of the row */
+        .st-key-quiz_top_controls div[data-testid="stHorizontalBlock"] div[data-testid="stHorizontalBlock"]:last-of-type > div[data-testid="stColumn"] {
+            display: flex !important;
+            flex-direction: column !important;
+            align-self: stretch !important;
+        }
+        .st-key-quiz_top_controls div[data-testid="stHorizontalBlock"] div[data-testid="stHorizontalBlock"]:last-of-type > div[data-testid="stColumn"] > div[data-testid="stVerticalBlock"],
+        .st-key-quiz_top_controls div[data-testid="stHorizontalBlock"] div[data-testid="stHorizontalBlock"]:last-of-type > div[data-testid="stColumn"] div[data-testid="stElementContainer"],
+        .st-key-quiz_top_controls div[data-testid="stHorizontalBlock"] div[data-testid="stHorizontalBlock"]:last-of-type > div[data-testid="stColumn"] div[data-testid="stButton"] {
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 auto !important;
+        }
+        .st-key-quiz_top_controls div[data-testid="stHorizontalBlock"] div[data-testid="stHorizontalBlock"]:last-of-type > div[data-testid="stColumn"] div[data-testid="stButton"] button {
+            flex: 1 1 auto !important;
+            height: 100% !important;
+        }
+        /* Stretch the far-right Start Quiz column to match the full 2-row height of the left column */
+        .st-key-quiz_top_controls > div[data-testid="stLayoutWrapper"] > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:last-child {
+            display: flex !important;
+            flex-direction: column !important;
+            align-self: stretch !important;
+            height: auto !important;
+        }
+        .st-key-quiz_top_controls > div[data-testid="stLayoutWrapper"] > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:last-child > div[data-testid="stVerticalBlock"] {
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 auto !important;
+            height: auto !important;
+        }
+        .st-key-start_quiz_btn {
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 auto !important;
+            height: auto !important;
+            padding-top: 1.75rem !important; /* Exact match for 1.5rem label + 0.25rem margin-bottom */
+            box-sizing: border-box !important;
+        }
+        .st-key-start_quiz_btn div[data-testid="stButton"] {
+            display: flex !important;
+            flex-direction: column !important;
+            flex: 1 1 auto !important;
+            height: auto !important;
+        }
         /* Custom start button with yellow hover */
         .st-key-start_quiz_btn button {
             background-color: rgba(255, 255, 255, 0.05) !important;
+            flex: 1 1 auto !important;
+            height: 100% !important;
+            font-weight: 600 !important;
         }
         .st-key-start_quiz_btn button:hover:not(:disabled),
         .st-key-start_quiz_btn div[data-testid="stButton"] button:hover:not(:disabled),
@@ -356,8 +425,18 @@ class QuizApp:
         
         if 'selected_quiz_exercises' not in st.session_state:
             st.session_state.selected_quiz_exercises = []
+        else:
+            synced_selected = set(st.session_state.selected_quiz_exercises)
+            for key in self.ex_manager.exercises.keys():
+                chk_key = f"chk_{key}"
+                if chk_key in st.session_state:
+                    if st.session_state[chk_key]:
+                        synced_selected.add(key)
+                    else:
+                        synced_selected.discard(key)
+            st.session_state.selected_quiz_exercises = sorted(synced_selected)
 
-        # Single-row Search, Filters & Duration bar
+        # Two-row Search, Filters & Actions bar + full-height Start Quiz CTA on the right
         default_duration = st.session_state.get('quiz_duration', 10)
         if not isinstance(default_duration, int) or default_duration < 1:
             default_duration = 10
@@ -368,76 +447,92 @@ class QuizApp:
         ):
             st.session_state["quiz_duration_input"] = default_duration
 
-        filter_col_widths = [2.2, 2.0, 1.1, 1.1, 1.0]
-        c_search, c_tags, c_level, c_format, c_duration = st.columns(filter_col_widths)
-        with c_search:
-            search_query = st.text_input(
-                "Search Topics / Keywords (comma-separated for OR):",
-                placeholder="e.g. left join, parquet, tdd, safe reruns",
-                key="quiz_search_query"
-            )
-        with c_tags:
-            selected_tags = st.multiselect(
-                "Filter by Tags (matches any):",
-                options=self.ex_manager.get_all_tags(),
-                key="quiz_filter_tags"
-            )
-        with c_level:
-            selected_levels = st.multiselect(
-                "Filter by Level:",
-                options=["Entry", "Mid", "Senior"],
-                key="quiz_filter_levels"
-            )
-        with c_format:
-            selected_modes = st.multiselect(
-                "Filter by Format:",
-                options=["SQL", "Python", "MCQ"],
-                key="quiz_filter_modes"
-            )
-        with c_duration:
-            quiz_duration = st.number_input(
-                "Quiz Duration (minutes)",
-                min_value=1,
-                step=1,
-                key="quiz_duration_input"
-            )
+        filter_col_widths = [1.9, 1.7, 1.1, 1.1, 1.45]
+        with st.container(key="quiz_top_controls"):
+            outer_left, outer_right = st.columns([sum(filter_col_widths), 1.15])
+            with outer_left:
+                c_search, c_tags, c_level, c_format, c_duration = st.columns(filter_col_widths)
+                with c_search:
+                    search_query = st.text_input(
+                        "Search Topics / Keywords (comma-separated for OR):",
+                        placeholder="e.g. left join, parquet, tdd, safe reruns",
+                        key="quiz_search_query"
+                    )
+                with c_tags:
+                    selected_tags = st.multiselect(
+                        "Filter by Tags (matches any):",
+                        options=self.ex_manager.get_all_tags(),
+                        key="quiz_filter_tags"
+                    )
+                with c_level:
+                    selected_levels = st.multiselect(
+                        "Filter by Level:",
+                        options=["Entry", "Mid", "Senior"],
+                        key="quiz_filter_levels"
+                    )
+                with c_format:
+                    selected_modes = st.multiselect(
+                        "Filter by Format:",
+                        options=["SQL", "Python", "MCQ"],
+                        key="quiz_filter_modes"
+                    )
+                with c_duration:
+                    quiz_duration = st.number_input(
+                        "Quiz Duration (minutes)",
+                        min_value=1,
+                        step=1,
+                        key="quiz_duration_input"
+                    )
 
-        filtered_exercises = self.ex_manager.search_exercises(
-            query=search_query,
-            tags=selected_tags,
-            levels=[lvl.lower() for lvl in selected_levels],
-            modes=selected_modes,
-        )
+                filtered_exercises = self.ex_manager.search_exercises(
+                    query=search_query,
+                    tags=selected_tags,
+                    levels=[lvl.lower() for lvl in selected_levels],
+                    modes=selected_modes,
+                )
 
-        # Bulk selection controls + status indicator (aligned to the exact column widths above)
-        act_col1, _act_spacer, act_col2, act_col3, act_col4 = st.columns(filter_col_widths)
-        with act_col1:
-            st.caption(
-                f"Showing **{len(filtered_exercises)}** of **{len(self.ex_manager.exercises)}** exercises "
-                f"· **{len(st.session_state.selected_quiz_exercises)}** selected"
-            )
-        with act_col2:
-            if st.button("Select All Filtered", use_container_width=True, key="select_filtered_btn", disabled=not filtered_exercises):
-                updated = set(st.session_state.selected_quiz_exercises)
-                for key in filtered_exercises.keys():
-                    updated.add(key)
-                    st.session_state[f"chk_{key}"] = True
-                st.session_state.selected_quiz_exercises = sorted(updated)
-                st.rerun()
-        with act_col3:
-            if st.button("Deselect Filtered", use_container_width=True, key="deselect_filtered_btn", disabled=not filtered_exercises):
-                updated = set(st.session_state.selected_quiz_exercises)
-                for key in filtered_exercises.keys():
-                    updated.discard(key)
-                    st.session_state[f"chk_{key}"] = False
-                st.session_state.selected_quiz_exercises = sorted(updated)
-                st.rerun()
-        with act_col4:
-            if st.button("Clear All", use_container_width=True, key="clear_all_selected_btn", disabled=not st.session_state.selected_quiz_exercises):
-                for key in self.ex_manager.exercises.keys():
-                    st.session_state[f"chk_{key}"] = False
-                st.session_state.selected_quiz_exercises = []
-                st.rerun()
+                # Bulk selection controls + status indicator (aligned to the exact column widths above)
+                act_col1, _act_spacer, act_col2, act_col3, act_col4 = st.columns(filter_col_widths)
+                with act_col1:
+                    st.caption(
+                        f"Showing **{len(filtered_exercises)}** of **{len(self.ex_manager.exercises)}** exercises "
+                        f"· **{len(st.session_state.selected_quiz_exercises)}** selected"
+                    )
+                with act_col2:
+                    if st.button("Select All Filtered", use_container_width=True, key="select_filtered_btn", disabled=not filtered_exercises):
+                        updated = set(st.session_state.selected_quiz_exercises)
+                        for key in filtered_exercises.keys():
+                            updated.add(key)
+                            st.session_state[f"chk_{key}"] = True
+                        st.session_state.selected_quiz_exercises = sorted(updated)
+                        st.rerun()
+                with act_col3:
+                    if st.button("Deselect Filtered", use_container_width=True, key="deselect_filtered_btn", disabled=not filtered_exercises):
+                        updated = set(st.session_state.selected_quiz_exercises)
+                        for key in filtered_exercises.keys():
+                            updated.discard(key)
+                            st.session_state[f"chk_{key}"] = False
+                        st.session_state.selected_quiz_exercises = sorted(updated)
+                        st.rerun()
+                with act_col4:
+                    if st.button("Clear All", use_container_width=True, key="clear_all_selected_btn", disabled=not st.session_state.selected_quiz_exercises):
+                        for key in self.ex_manager.exercises.keys():
+                            st.session_state[f"chk_{key}"] = False
+                        st.session_state.selected_quiz_exercises = []
+                        st.rerun()
+
+            with outer_right:
+                if st.button(
+                    "Start Quiz",
+                    use_container_width=True,
+                    key="start_quiz_btn",
+                    disabled=not st.session_state.selected_quiz_exercises,
+                ):
+                    st.session_state.quiz_duration = quiz_duration
+                    st.session_state.quiz_state = 'execution'
+                    st.session_state.quiz_start_time = time.time()
+                    st.session_state.quiz_current_index = 0
+                    st.rerun()
 
         st.markdown('<hr class="quiz-filter-divider" />', unsafe_allow_html=True)
 
@@ -460,23 +555,6 @@ class QuizApp:
                         )
 
         st.session_state.selected_quiz_exercises = sorted(selected_set)
-
-        st.divider()
-        
-        # Centered Start Button
-        _, btn_col, _ = st.columns([0.8, 0.4, 0.8])
-        with btn_col:
-            st.markdown('<div class="start-btn">', unsafe_allow_html=True)
-            if st.button("Start Quiz", use_container_width=True, key="start_quiz_btn"):
-                if not st.session_state.selected_quiz_exercises:
-                    st.error("Please select at least one exercise.")
-                else:
-                    st.session_state.quiz_duration = quiz_duration
-                    st.session_state.quiz_state = 'execution'
-                    st.session_state.quiz_start_time = time.time()
-                    st.session_state.quiz_current_index = 0
-                    st.rerun()
-            st.markdown('</div>', unsafe_allow_html=True)
 
     def _render_topic_section(self, section: dict, selected_set: set, is_first_in_column: bool):
         """Render a single category section (heading, sub-topics, and exercise checkboxes)."""

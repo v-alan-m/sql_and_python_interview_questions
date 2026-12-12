@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'concurrency', 'threading'],
         "title": "Concurrency",
         "subtitle": "Concurrency",
-        "description": """Two threads execute the worker function concurrently without a lock.\n\nWhich of the following is a possible final value for counter?\n\n""",
+        "description": "Two threads execute the worker function below concurrently without a lock:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """\
@@ -45,7 +45,7 @@ Because this code runs 100,000 times concurrently without a `threading.Lock()` t
 
         "mcq_questions": [
              {
-                 "question": """Two threads execute the worker function concurrently without a lock.\n\nWhich of the following is a possible final value for counter?\n\n""",
+                 "question": "Which of the following is a possible final value for `counter`?",
                  "stage_number": 1,
                  "options": [
                      {"label": "A", "text": """200000""", "is_correct": False},
@@ -61,11 +61,7 @@ Because this code runs 100,000 times concurrently without a `threading.Lock()` t
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": """Two threads execute the worker function concurrently without a lock.
-
-Which of the following is a possible final value for counter?
-
-""",
+                "scenario": "Two threads execute the worker function below concurrently without a lock:",
                 "hint": "Remember that CPython's GIL protects internal memory, but does it protect application-level operations like '+=' from race conditions?",
                 "data": """\
 import threading

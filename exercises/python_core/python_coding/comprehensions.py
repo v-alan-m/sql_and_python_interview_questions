@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'comprehensions', 'data-structures'],
         "title": "List Comprehensions with Conditionals",
         "subtitle": "comprehensions",
-        "description": "Given a list of dictionaries representing student records, how can you extract the names of students who scored above 90 in their mathematics exam?",
+        "description": "You are given a list of dictionaries representing student records below:",
         "difficulty_level": "easy",
         "source_inspiration": "Anki Deck",
         "data": """records = [
@@ -56,7 +56,7 @@ Let's evaluate the correct options (A and B):
             {
                 "stage_number": 1,
                 "title": "List Comprehensions with Conditionals",
-                "scenario": "Given a list of dictionaries representing student records, how can you extract the names of students who scored above 90 in their mathematics exam?",
+                "scenario": "You are given a list of dictionaries representing student records below:",
                 "hint": "Review the syntax of list comprehensions: `[expression for item in iterable if condition]`.",
                 "data": """records = [
     {"name": "Alice", "math_score": 92},

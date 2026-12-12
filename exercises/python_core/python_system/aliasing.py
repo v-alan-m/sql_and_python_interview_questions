@@ -6,7 +6,7 @@ def get_exercise():
         "tags": ['python-core', 'python', 'mcq', 'memory', 'references'],
         "title": "Understanding Object Aliasing",
         "subtitle": "aliasing",
-        "description": "Consider the following Python code:\n\nWhat will be the output of `print(sample1.get_data())`?",
+        "description": "Consider the following Python code:",
         "difficulty_level": "mid",
         "source_inspiration": "Anki Deck",
         "data": """class Sample:
@@ -50,7 +50,7 @@ sample2.add_data(20)""",
             {
                 "stage_number": 1,
                 "title": "Concept Implementation",
-                "scenario": "Consider the following Python code:\n\nWhat will be the output of `print(sample1.get_data())`?",
+                "scenario": "Consider the following Python code:",
                 "hint": "Think about what happens in memory when you assign `sample2 = sample1`.",
                 "data": """class Sample:
     def __init__(self):
