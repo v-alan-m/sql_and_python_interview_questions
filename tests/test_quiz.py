@@ -247,3 +247,27 @@ def test_sidebar_radio_css_supports_multiline_labels_with_padding():
     assert "padding: 10px 14px !important;" in css
     assert "align-items: center !important;" in css
     assert "overflow-wrap: break-word !important;" in css
+
+
+def test_centralized_button_variants_and_tactile_spring_css():
+    from styles import BUTTON_KEY_VARIANTS, BUTTON_VARIANTS, get_custom_css
+
+    css = get_custom_css()
+
+    # Global tactile spring press + reduced-motion accessibility guard
+    assert 'div[data-testid="stButton"] button:active:not(:disabled)' in css
+    assert "transform: scale(var(--btn-active-scale)) !important;" in css
+    assert "cubic-bezier(0.34, 1.56, 0.64, 1)" in css
+    assert "@media (prefers-reduced-motion: reduce)" in css
+
+    # Start Quiz and Save Preset share the centralized amber variant
+    assert BUTTON_KEY_VARIANTS["start_quiz_btn"] == "amber"
+    assert BUTTON_KEY_VARIANTS["save_preset_btn"] == "amber"
+    assert ".st-key-start_quiz_btn button:not(:disabled)" in css
+    assert ".st-key-start_quiz_btn button:hover:not(:disabled)" in css
+    assert ".st-key-save_preset_btn button:not(:disabled)" in css
+    assert ".st-key-delete_preset_btn button:not(:disabled)" in css
+    assert BUTTON_VARIANTS["amber"].bg in css
+    assert BUTTON_VARIANTS["amber"].hover_bg in css
+    assert '[class*="st-key-btn_amber_"] button:not(:disabled)' in css
+

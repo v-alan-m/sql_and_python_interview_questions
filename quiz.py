@@ -142,24 +142,6 @@ class QuizApp:
             # Save As Preset UI
             preset_name = st.text_input("Save As Preset:", placeholder="Enter name...", key="preset_name_input")
             
-            st.markdown("""
-            <style>
-            .st-key-save_preset_btn button {
-                background-color: rgba(255, 215, 0, 0.1) !important;
-                border: 1px solid rgba(255, 215, 0, 0.3) !important;
-                color: rgba(255, 255, 255, 0.8) !important;
-                margin-bottom: 25px !important;
-            }
-            .st-key-save_preset_btn button:hover:not(:disabled),
-            .st-key-save_preset_btn div[data-testid="stButton"] button:hover:not(:disabled),
-            div[data-testid="stButton"].st-key-save_preset_btn button:hover:not(:disabled) {
-                background-color: rgba(255, 215, 0, 0.25) !important;
-                border-color: rgba(255, 215, 0, 0.5) !important;
-                color: #FFFFFF !important;
-            }
-            </style>
-            """, unsafe_allow_html=True)
-            
             st.markdown('<div class="save-btn">', unsafe_allow_html=True)
             if st.button("Save Preset", use_container_width=True, key="save_preset_btn"):
                 selected_to_save = st.session_state.get('selected_quiz_exercises', [])
@@ -214,24 +196,6 @@ class QuizApp:
             elif selected_preset == "None" and 'last_preset' in st.session_state:
                 del st.session_state.last_preset
             if selected_preset != "None":
-                st.markdown("""
-                <style>
-                .st-key-delete_preset_btn button {
-                    background-color: rgba(255, 0, 0, 0.1) !important;
-                    border: 1px solid rgba(255, 0, 0, 0.3) !important;
-                    color: rgba(255, 255, 255, 0.8) !important;
-                    margin-top: 10px !important;
-                }
-                .st-key-delete_preset_btn button:hover:not(:disabled),
-                .st-key-delete_preset_btn div[data-testid="stButton"] button:hover:not(:disabled),
-                div[data-testid="stButton"].st-key-delete_preset_btn button:hover:not(:disabled) {
-                    background-color: rgba(255, 0, 0, 0.25) !important;
-                    border-color: rgba(255, 0, 0, 0.5) !important;
-                    color: #FFFFFF !important;
-                }
-                </style>
-                """, unsafe_allow_html=True)
-                
                 st.markdown('<div class="delete-btn">', unsafe_allow_html=True)
                 if st.button("Delete Preset", use_container_width=True, key="delete_preset_btn"):
                     if selected_preset in presets:
@@ -380,23 +344,39 @@ class QuizApp:
             flex: 1 1 auto !important;
             height: 100% !important;
         }
+        /* Cap all top-bar multiselects (Tags, Level, Format) to 2 tag rows with internal scroll */
+        .st-key-quiz_top_controls div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+            max-height: 4.625rem !important; /* ~2 tag rows (74px) */
+        }
+        /* Let outer_left fill remaining space and give outer_right a fixed 210px width */
+        .st-key-quiz_top_controls > div[data-testid="stLayoutWrapper"] > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:first-child {
+            flex: 1 1 0% !important;
+            width: auto !important;
+            min-width: 0 !important;
+        }
         /* Stretch the far-right Start Quiz column to match the full 2-row height of the left column */
         .st-key-quiz_top_controls > div[data-testid="stLayoutWrapper"] > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:last-child {
             display: flex !important;
             flex-direction: column !important;
             align-self: stretch !important;
+            flex: 0 0 210px !important;
+            width: 210px !important;
+            min-width: 210px !important;
+            max-width: 210px !important;
             height: auto !important;
         }
         .st-key-quiz_top_controls > div[data-testid="stLayoutWrapper"] > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:last-child > div[data-testid="stVerticalBlock"] {
             display: flex !important;
             flex-direction: column !important;
             flex: 1 1 auto !important;
+            width: 100% !important;
             height: auto !important;
         }
         .st-key-start_quiz_btn {
             display: flex !important;
             flex-direction: column !important;
             flex: 1 1 auto !important;
+            width: 100% !important;
             height: auto !important;
             padding-top: 1.75rem !important; /* Exact match for 1.5rem label + 0.25rem margin-bottom */
             box-sizing: border-box !important;
@@ -405,20 +385,20 @@ class QuizApp:
             display: flex !important;
             flex-direction: column !important;
             flex: 1 1 auto !important;
+            width: 100% !important;
             height: auto !important;
         }
-        /* Custom start button with yellow hover */
+        /* Custom start button layout (active/hover amber variant is centralized in styles.py) */
         .st-key-start_quiz_btn button {
-            background-color: rgba(255, 255, 255, 0.05) !important;
+            --btn-active-scale: 0.98;
             flex: 1 1 auto !important;
             height: 100% !important;
+            width: 100% !important;
+            white-space: nowrap !important;
             font-weight: 600 !important;
         }
-        .st-key-start_quiz_btn button:hover:not(:disabled),
-        .st-key-start_quiz_btn div[data-testid="stButton"] button:hover:not(:disabled),
-        div[data-testid="stButton"].st-key-start_quiz_btn button:hover:not(:disabled) {
-            background-color: rgba(255, 215, 0, 0.15) !important; /* Yellow hover */
-            border-color: rgba(255, 215, 0, 0.4) !important;
+        .st-key-start_quiz_btn button:disabled {
+            background-color: rgba(255, 255, 255, 0.05) !important;
         }
         </style>
         """, unsafe_allow_html=True)

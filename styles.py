@@ -1,7 +1,108 @@
+from dataclasses import dataclass
 import streamlit as st
 
-def inject_custom_css():
-    st.markdown("""
+
+@dataclass(frozen=True)
+class ButtonVariant:
+    bg: str
+    border: str
+    color: str
+    hover_bg: str
+    hover_border: str
+    hover_color: str = "#FFFFFF"
+
+
+BUTTON_VARIANTS: dict[str, ButtonVariant] = {
+    "amber": ButtonVariant(
+        bg="rgba(255, 215, 0, 0.1)",
+        border="rgba(255, 215, 0, 0.3)",
+        color="rgba(255, 255, 255, 0.8)",
+        hover_bg="rgba(255, 215, 0, 0.25)",
+        hover_border="rgba(255, 215, 0, 0.5)",
+    ),
+    "amber_subtle": ButtonVariant(
+        bg="rgba(255, 215, 0, 0.02)",
+        border="rgba(255, 215, 0, 0.2)",
+        color="rgba(255, 255, 255, 0.8)",
+        hover_bg="rgba(255, 234, 0, 0.25)",
+        hover_border="rgba(255, 234, 0, 0.5)",
+    ),
+    "green": ButtonVariant(
+        bg="rgba(31, 244, 151, 0.1)",
+        border="rgba(31, 244, 151, 0.3)",
+        color="rgba(255, 255, 255, 0.8)",
+        hover_bg="rgba(31, 244, 151, 0.25)",
+        hover_border="rgba(31, 244, 151, 0.5)",
+    ),
+    "green_subtle": ButtonVariant(
+        bg="rgba(31, 244, 151, 0.02)",
+        border="rgba(31, 244, 151, 0.2)",
+        color="rgba(255, 255, 255, 0.8)",
+        hover_bg="rgba(31, 244, 151, 0.25)",
+        hover_border="rgba(31, 244, 151, 0.5)",
+    ),
+    "red": ButtonVariant(
+        bg="rgba(255, 0, 0, 0.1)",
+        border="rgba(255, 0, 0, 0.3)",
+        color="rgba(255, 255, 255, 0.8)",
+        hover_bg="rgba(255, 0, 0, 0.25)",
+        hover_border="rgba(255, 0, 0, 0.5)",
+    ),
+}
+
+# Maps existing Streamlit widget keys to their button variant.
+# New buttons can either be registered here or use a `btn_<variant>_*` key prefix.
+BUTTON_KEY_VARIANTS: dict[str, str] = {
+    "start_quiz_btn": "amber",
+    "save_preset_btn": "amber",
+    "quiz_mode_btn": "amber_subtle",
+    "return_home_btn": "green_subtle",
+    "delete_preset_btn": "red",
+}
+
+
+def build_button_variant_css() -> str:
+    """Generate centralized CSS for all registered button color variants."""
+    blocks: list[str] = []
+    for variant_name, spec in BUTTON_VARIANTS.items():
+        base_selectors = [f'[class*="st-key-btn_{variant_name}_"]']
+        for key, assigned_variant in BUTTON_KEY_VARIANTS.items():
+            if assigned_variant == variant_name:
+                base_selectors.append(f".st-key-{key}")
+
+        rest_selectors: list[str] = []
+        hover_selectors: list[str] = []
+        for sel in base_selectors:
+            rest_selectors.extend([
+                f"{sel} button:not(:disabled)",
+                f'{sel} div[data-testid="stButton"] button:not(:disabled)',
+                f'div[data-testid="stButton"]{sel} button:not(:disabled)',
+            ])
+            hover_selectors.extend([
+                f"{sel} button:hover:not(:disabled)",
+                f'{sel} div[data-testid="stButton"] button:hover:not(:disabled)',
+                f'div[data-testid="stButton"]{sel} button:hover:not(:disabled)',
+            ])
+
+        blocks.append(
+            f"/* Button Variant: {variant_name} */\n"
+            f"{',\n'.join(rest_selectors)} {{\n"
+            f"    background-color: {spec.bg} !important;\n"
+            f"    border: 1px solid {spec.border} !important;\n"
+            f"    color: {spec.color} !important;\n"
+            f"}}\n"
+            f"{',\n'.join(hover_selectors)} {{\n"
+            f"    background-color: {spec.hover_bg} !important;\n"
+            f"    border-color: {spec.hover_border} !important;\n"
+            f"    color: {spec.hover_color} !important;\n"
+            f"}}"
+        )
+    return "\n\n".join(blocks)
+
+
+def get_custom_css() -> str:
+    variant_css = build_button_variant_css()
+    return """
 <style>
 /* Global soft white text for a premium look */
 .stApp {
@@ -290,44 +391,64 @@ h1 {
     text-align: center;
 }
 
-/* Premium Green Hover for action buttons */
+/* Global Tactile Spring Press for All App Buttons */
+div[data-testid="stButton"] button,
+div[data-testid="stPopover"] button,
+div[data-testid="stNumberInput"] button {
+    --btn-active-scale: 0.97;
+    transform-origin: center;
+    transition:
+        transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease !important;
+}
+
+div[data-testid="stNumberInput"] button {
+    --btn-active-scale: 0.94;
+}
+
+div[data-testid="stButton"] button:active:not(:disabled),
+div[data-testid="stPopover"] button:active:not(:disabled),
+div[data-testid="stNumberInput"] button:active:not(:disabled) {
+    transform: scale(var(--btn-active-scale)) !important;
+    transition-duration: 0.08s, 0.1s, 0.1s, 0.1s !important;
+    transition-timing-function: ease-out, ease, ease, ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    div[data-testid="stButton"] button,
+    div[data-testid="stPopover"] button,
+    div[data-testid="stNumberInput"] button,
+    div[data-testid="stButton"] button:active:not(:disabled),
+    div[data-testid="stPopover"] button:active:not(:disabled),
+    div[data-testid="stNumberInput"] button:active:not(:disabled) {
+        transform: none !important;
+        transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+    }
+}
+
+/* Premium Green Hover for default action buttons */
 div[data-testid="stButton"] button:hover:not(:disabled) {
     background-color: rgba(31, 244, 151, 0.15) !important;
     border-color: rgba(31, 244, 151, 0.4) !important;
 }
 
-/* Quiz Mode Button - Yellow */
+/* Centralized Button Color Variants */
+__BUTTON_VARIANT_CSS__
+
+/* Button-specific layout spacing */
 .st-key-quiz_mode_btn button,
-.st-key-quiz_mode_btn div[data-testid="stButton"] button,
-div[data-testid="stButton"].st-key-quiz_mode_btn button {
-    background-color: rgba(255, 215, 0, 0.02) !important;
-    border: 1px solid rgba(255, 215, 0, 0.2) !important;
-    color: rgba(255, 255, 255, 0.8) !important;
+.st-key-return_home_btn button {
     margin-bottom: 2.2rem !important;
-}
-.st-key-quiz_mode_btn button:hover:not(:disabled),
-.st-key-quiz_mode_btn div[data-testid="stButton"] button:hover:not(:disabled),
-div[data-testid="stButton"].st-key-quiz_mode_btn button:hover:not(:disabled) {
-    background-color: rgba(255, 234, 0, 0.25) !important;
-    border-color: rgba(255, 234, 0, 0.5) !important;
-    color: #FFFFFF !important;
 }
 
-/* Return Home Button - Green */
-.st-key-return_home_btn button,
-.st-key-return_home_btn div[data-testid="stButton"] button,
-div[data-testid="stButton"].st-key-return_home_btn button {
-    background-color: rgba(31, 244, 151, 0.02) !important;
-    border: 1px solid rgba(31, 244, 151, 0.2) !important;
-    color: rgba(255, 255, 255, 0.8) !important;
-    margin-bottom: 2.2rem !important;
+.st-key-save_preset_btn button {
+    margin-bottom: 25px !important;
 }
-.st-key-return_home_btn button:hover:not(:disabled),
-.st-key-return_home_btn div[data-testid="stButton"] button:hover:not(:disabled),
-div[data-testid="stButton"].st-key-return_home_btn button:hover:not(:disabled) {
-    background-color: rgba(31, 244, 151, 0.25) !important;
-    border-color: rgba(31, 244, 151, 0.5) !important;
-    color: #FFFFFF !important;
+
+.st-key-delete_preset_btn button {
+    margin-top: 10px !important;
 }
 
 /* Number Input Plus/Minus Buttons - Green Hover & Focus */
@@ -346,4 +467,8 @@ div[data-testid="stNumberInputStepDown"] button:active {
     box-shadow: none !important;
 }
 </style>
-""", unsafe_allow_html=True)
+""".replace("__BUTTON_VARIANT_CSS__", variant_css)
+
+
+def inject_custom_css():
+    st.markdown(get_custom_css(), unsafe_allow_html=True)
