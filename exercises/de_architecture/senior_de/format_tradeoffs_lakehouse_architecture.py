@@ -11,7 +11,7 @@ Sequence during failed re-run:
 
     stage2_spec = """\
 # Table Format Write Mode Comparison (Iceberg / Delta Lake)
-Workload A (CDC Stream): 15M updates/deletes per hour across 500 GB table, near-real-time freshness
+Workload A (CDC + GDPR): 15M updates/deletes per hour (incl. frequent GDPR user-delete requests) across 500 GB table
 Workload B (BI Mart):    1 daily batch MERGE, 10,000+ concurrent dashboard SELECT queries/day
 
 Modes:
@@ -53,7 +53,8 @@ Problem:
             "- **Parquet** is a *file format*: great columnar bytes inside a single file, but S3/GCS directories have no multi-file ACID transactions.\n"
             "- **Apache Iceberg / Delta Lake** are *table formats* layered on top of Parquet: every write/re-run writes brand-new immutable Parquet files and atomically flips a single metadata pointer (snapshot/transaction log). "
             "If a job crashes halfway, uncommitted files are invisible to readers; if bad data commits, **time travel** rolls back in milliseconds.\n"
-            "- **CoW vs. MoR:** CoW optimizes read latency at the cost of write amplification; MoR optimizes write/CDC latency at the cost of read-time reconciliation + mandatory compaction."
+            "- **CoW vs. MoR:** CoW optimizes read latency at the cost of write amplification; MoR optimizes write/CDC and GDPR row-delete latency at the cost of read-time reconciliation + mandatory background compaction.\n"
+            "- **File Sizing & Codecs:** Target **128 MB–1 GB** Parquet files (~128 MB row groups); choose **Snappy** when CPU is the bottleneck or **Zstd** as the cloud object-storage default where network I/O dominates query latency."
         ),
         "big_o_explanation": (
             "**Pruning Impact:** Sorting/Z-ordering + min/max statistics turns an O(F_partition) full-partition scan "

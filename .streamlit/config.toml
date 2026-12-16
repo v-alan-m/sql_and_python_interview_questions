@@ -1,0 +1,14 @@
+[theme]
+base = "dark"
+baseFontSize = 18
+primaryColor = "#FF4B4B"
+backgroundColor = "#0E1117"
+secondaryBackgroundColor = "#262730"
+textColor = "#FAFAFA"
+headingFontSizes = ["2.444rem", "2rem", "1.556rem", "1.333rem", "1.111rem", "0.889rem"]
+metricValueFontSize = "2rem"
+
+[theme.sidebar]
+backgroundColor = "#262730"
+secondaryBackgroundColor = "#0E1117"
+headingFontSizes = ["1.333rem", "1.111rem", "1rem", "0.889rem", "0.778rem", "0.667rem"]

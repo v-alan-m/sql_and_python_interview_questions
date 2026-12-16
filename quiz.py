@@ -143,7 +143,7 @@ class QuizApp:
             preset_name = st.text_input("Save As Preset:", placeholder="Enter name...", key="preset_name_input")
             
             st.markdown('<div class="save-btn">', unsafe_allow_html=True)
-            if st.button("Save Preset", use_container_width=True, key="save_preset_btn"):
+            if st.button("Save Preset", width="stretch", key="save_preset_btn"):
                 selected_to_save = st.session_state.get('selected_quiz_exercises', [])
                 if not preset_name:
                     st.error("Please enter a preset name.")
@@ -175,7 +175,8 @@ class QuizApp:
                 "Select Preset:",
                 preset_names,
                 index=preset_index,
-                key="preset_radio"
+                key="preset_radio",
+                width="stretch",
             )
             
             if selected_preset != "None" and st.session_state.get('last_preset') != selected_preset:
@@ -197,7 +198,7 @@ class QuizApp:
                 del st.session_state.last_preset
             if selected_preset != "None":
                 st.markdown('<div class="delete-btn">', unsafe_allow_html=True)
-                if st.button("Delete Preset", use_container_width=True, key="delete_preset_btn"):
+                if st.button("Delete Preset", width="stretch", key="delete_preset_btn"):
                     if selected_preset in presets:
                         del presets[selected_preset]
                         try:
@@ -213,97 +214,36 @@ class QuizApp:
                         except Exception as e:
                             st.error(f"Failed to delete preset: {e}")
                 st.markdown('</div>', unsafe_allow_html=True)
-        # Inject custom CSS for checkboxes and start button
+        # Inject quiz-specific layout CSS (shared checkbox tick-row styling is centralized in styles.py)
         st.markdown("""
         <style>
-        /* Style checkboxes to look like premium rows */
-        div[data-testid="stCheckbox"] {
-            border: 1px solid rgba(255, 255, 255, 0.1) !important;
-            border-radius: 8px !important;
-            background-color: #0E1117 !important;
-            padding: 8px 14px !important;
-            transition: all 0.2s ease !important;
-            margin-bottom: 8px !important;
-            cursor: pointer !important;
-            min-height: 45px !important;
-            height: auto !important;
-            display: flex !important;
-            align-items: center !important;
-        }
-        div[data-testid="stCheckbox"]:hover {
-            background-color: rgba(31, 244, 151, 0.15) !important;
-            border-color: rgba(31, 244, 151, 0.4) !important;
-        }
-        div[data-testid="stCheckbox"] label {
-            display: flex !important;
-            flex-direction: row-reverse !important;
-            justify-content: space-between !important;
-            align-items: center !important;
-            width: 100% !important;
-            min-height: 27px !important;
-            cursor: pointer !important;
-        }
-        div[data-testid="stCheckbox"] label > * {
-            min-width: 0 !important;
-        }
-        div[data-testid="stCheckbox"] label p,
-        div[data-testid="stCheckbox"] label span {
-            overflow-wrap: anywhere !important;
-            word-break: break-word !important;
-            line-height: 1.3 !important;
-            margin: 0 !important;
-        }
         /* Modular quiz section and sub-topic headings with uniform inter-section spacing */
         .quiz-section-title {
             color: rgba(255, 255, 255, 0.9) !important;
-            font-size: 1.3rem !important;
+            font-size: 1.15rem !important;
             font-weight: 600 !important;
             line-height: 1.3 !important;
             padding: 0 !important;
-            margin: 0 0 8px 0 !important;
+            margin: 0 0 0.444rem 0 !important;
         }
         .quiz-section-title--first {
-            margin-top: 48px !important;
+            margin-top: 2.667rem !important;
         }
         .quiz-section-title--stacked {
-            margin-top: 28px !important;
+            margin-top: 1.556rem !important;
         }
         .quiz-filter-divider {
             border: none !important;
             border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-            margin: 24px 0 8px 0 !important;
+            margin: 1.333rem 0 0.444rem 0 !important;
         }
         .quiz-subtopic-title {
             color: rgba(255, 255, 255, 0.6) !important;
-            font-size: 0.95rem !important;
+            font-size: 0.85rem !important;
             font-weight: 400 !important;
             line-height: 1.3 !important;
             padding: 0 !important;
-            margin: 12px 0 4px 0 !important;
-        }
-        /* Hide default checkbox visual */
-        div[data-testid="stCheckbox"] label > span:first-child,
-        div[data-testid="stCheckbox"] label > div:first-child {
-            display: none !important;
-        }
-        /* Create custom tick box on the right */
-        div[data-testid="stCheckbox"] label::before {
-            content: "";
-            display: inline-block;
-            width: 18px;
-            height: 18px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            border-radius: 4px;
-            background-color: transparent;
-            transition: all 0.2s ease;
-            flex-shrink: 0;
-            margin-left: 12px !important;
-        }
-        /* Show tick when selected */
-        div[data-testid="stCheckbox"]:has(input:checked) label::before,
-        div[data-testid="stCheckbox"] label:has(input:checked)::before {
-            background-color: rgba(255, 255, 255, 0.8) !important;
-            border-color: rgba(255, 255, 255, 0.8) !important;
+            margin: 0.667rem 0 0.222rem 0 !important;
         }
         /* Top filter bar + full-height Start Quiz CTA alignment */
         .st-key-quiz_top_controls div[data-testid="stHorizontalBlock"] {
@@ -316,7 +256,8 @@ class QuizApp:
             margin-bottom: 0.25rem !important;
             overflow: hidden !important;
         }
-        .st-key-quiz_top_controls label[data-testid="stWidgetLabel"] > div {
+        .st-key-quiz_top_controls label[data-testid="stWidgetLabel"] > div,
+        .st-key-quiz_top_controls label[data-testid="stWidgetLabel"] > span {
             min-width: 0 !important;
             max-width: 100% !important;
             overflow: hidden !important;
@@ -345,7 +286,8 @@ class QuizApp:
             height: 100% !important;
         }
         /* Cap all top-bar multiselects (Tags, Level, Format) to 2 tag rows with internal scroll */
-        .st-key-quiz_top_controls div[data-testid="stMultiSelect"] div[data-baseweb="select"] > div {
+        .st-key-quiz_top_controls div[data-testid="stMultiSelect"] div:has(> div[data-testid="stMultiSelectTagsContainer"]),
+        .st-key-quiz_top_controls div[data-testid="stMultiSelect"] div[data-testid="stMultiSelectTagsContainer"] {
             max-height: 4.625rem !important; /* ~2 tag rows (74px) */
         }
         /* Let outer_left fill remaining space and give outer_right a fixed 210px width */
@@ -359,10 +301,10 @@ class QuizApp:
             display: flex !important;
             flex-direction: column !important;
             align-self: stretch !important;
-            flex: 0 0 210px !important;
-            width: 210px !important;
-            min-width: 210px !important;
-            max-width: 210px !important;
+            flex: 0 0 11.667rem !important;
+            width: 11.667rem !important;
+            min-width: 11.667rem !important;
+            max-width: 11.667rem !important;
             height: auto !important;
         }
         .st-key-quiz_top_controls > div[data-testid="stLayoutWrapper"] > div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"]:last-child > div[data-testid="stVerticalBlock"] {
@@ -479,7 +421,7 @@ class QuizApp:
                         f"· **{len(st.session_state.selected_quiz_exercises)}** selected"
                     )
                 with act_col2:
-                    if st.button("Select All Filtered", use_container_width=True, key="select_filtered_btn", disabled=not filtered_exercises):
+                    if st.button("Select All Filtered", width="stretch", key="select_filtered_btn", disabled=not filtered_exercises):
                         updated = set(st.session_state.selected_quiz_exercises)
                         for key in filtered_exercises.keys():
                             updated.add(key)
@@ -487,7 +429,7 @@ class QuizApp:
                         st.session_state.selected_quiz_exercises = sorted(updated)
                         st.rerun()
                 with act_col3:
-                    if st.button("Deselect Filtered", use_container_width=True, key="deselect_filtered_btn", disabled=not filtered_exercises):
+                    if st.button("Deselect Filtered", width="stretch", key="deselect_filtered_btn", disabled=not filtered_exercises):
                         updated = set(st.session_state.selected_quiz_exercises)
                         for key in filtered_exercises.keys():
                             updated.discard(key)
@@ -495,7 +437,7 @@ class QuizApp:
                         st.session_state.selected_quiz_exercises = sorted(updated)
                         st.rerun()
                 with act_col4:
-                    if st.button("Clear All", use_container_width=True, key="clear_all_selected_btn", disabled=not st.session_state.selected_quiz_exercises):
+                    if st.button("Clear All", width="stretch", key="clear_all_selected_btn", disabled=not st.session_state.selected_quiz_exercises):
                         for key in self.ex_manager.exercises.keys():
                             st.session_state[f"chk_{key}"] = False
                         st.session_state.selected_quiz_exercises = []
@@ -504,7 +446,7 @@ class QuizApp:
             with outer_right:
                 if st.button(
                     "Start Quiz",
-                    use_container_width=True,
+                    width="stretch",
                     key="start_quiz_btn",
                     disabled=not st.session_state.selected_quiz_exercises,
                 ):
@@ -580,16 +522,16 @@ class QuizApp:
         st.divider()
         col1, col2 = st.columns([1, 1])
         with col1:
-             if st.button("End Quiz Early", use_container_width=True):
+             if st.button("End Quiz Early", width="stretch"):
                  st.session_state.quiz_state = 'summary'
                  st.rerun()
         with col2:
             if current_idx < total_q - 1:
-                if st.button("Next Question", use_container_width=True, type="primary"):
+                if st.button("Next Question", width="stretch", type="primary"):
                     st.session_state.quiz_current_index += 1
                     st.rerun()
             else:
-                if st.button("Finish Quiz", use_container_width=True, type="primary"):
+                if st.button("Finish Quiz", width="stretch", type="primary"):
                     st.session_state.quiz_state = 'summary'
                     st.rerun()
 
@@ -627,9 +569,9 @@ class QuizApp:
         st.write(f"**Total Time:** {int(elapsed//60)}m {int(elapsed%60)}s")
         st.write(f"**Questions Viewed:** {st.session_state.quiz_current_index + 1} / {len(st.session_state.selected_quiz_exercises)}")
         
-        if st.button("Return to Setup", use_container_width=True):
+        if st.button("Return to Setup", width="stretch"):
             st.session_state.quiz_state = 'selection'
             st.rerun()
-        if st.button("Return to Normal Mode", use_container_width=True):
+        if st.button("Return to Normal Mode", width="stretch"):
             st.session_state.app_mode = 'normal'
             st.rerun()

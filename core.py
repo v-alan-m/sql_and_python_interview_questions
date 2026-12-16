@@ -12,7 +12,7 @@ class ExerciseManager:
             "Sorting Algorithms": "sorting_algorithms",
             "Real-World Scenarios": "real_world_scenarios",
             "DE Architecture & Formats (MCQ)": "de_architecture",
-            "DE Python Engineering": "de_python_engineering"
+            "DE Python and SQL Engineering": "de_python_and_sql_engineering"
         }
         self.level_options = {
             "Entry Level": "entry_algos",

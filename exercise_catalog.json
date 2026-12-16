@@ -66,9 +66,9 @@
     "stages": 3,
     "has_companion_mcq": false
   },
-  "de_python_engineering > entry_de > tdd_refactor_pure_functions": {
+  "de_python_and_sql_engineering > entry_de > tdd_refactor_pure_functions": {
     "title": "TDD Refactoring: Pure & Deterministic Functions",
-    "category": "DE Python Engineering",
+    "category": "DE Python and SQL Engineering",
     "sub_topic": "Entry Level",
     "levels": [
       "entry"
@@ -84,12 +84,37 @@
     "modes": [
       "Python"
     ],
+    "stages": 4,
+    "has_companion_mcq": true
+  },
+  "de_python_and_sql_engineering > mid_de > dbt_incremental_lookback_merge": {
+    "title": "Idempotent dbt Incremental Models: Lookback Windows & Safe MERGE",
+    "category": "DE Python and SQL Engineering",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "safe-reruns",
+      "idempotency",
+      "incremental-models",
+      "dbt",
+      "lookback-window",
+      "deduplication",
+      "upsert-merge",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
     "stages": 3,
     "has_companion_mcq": true
   },
-  "de_python_engineering > mid_de > idempotent_python_etl_patterns": {
+  "de_python_and_sql_engineering > mid_de > idempotent_python_etl_patterns": {
     "title": "Safe Re-runs in Python ETL: Hashing, Checkpoints & Backfills",
-    "category": "DE Python Engineering",
+    "category": "DE Python and SQL Engineering",
     "sub_topic": "Mid Level",
     "levels": [
       "mid"
@@ -109,9 +134,32 @@
     "stages": 3,
     "has_companion_mcq": true
   },
-  "de_python_engineering > mid_de > tdd_refactor_pipeline_contracts": {
+  "de_python_and_sql_engineering > mid_de > tdd_protocol_fakes_fx_fallback": {
+    "title": "TDD Refactoring: Protocols, Fakes & FX Lookback Fallback",
+    "category": "DE Python and SQL Engineering",
+    "sub_topic": "Mid Level",
+    "levels": [
+      "mid"
+    ],
+    "tags": [
+      "tdd",
+      "refactoring",
+      "testing",
+      "dependency-injection",
+      "protocols",
+      "fakes",
+      "dbt-unit-tests",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "de_python_and_sql_engineering > mid_de > tdd_refactor_pipeline_contracts": {
     "title": "TDD Refactoring: Modular Pipelines & Data Contracts",
-    "category": "DE Python Engineering",
+    "category": "DE Python and SQL Engineering",
     "sub_topic": "Mid Level",
     "levels": [
       "mid"
@@ -131,9 +179,9 @@
     "stages": 3,
     "has_companion_mcq": true
   },
-  "de_python_engineering > senior_de > tdd_refactor_legacy_etl_architecture": {
+  "de_python_and_sql_engineering > senior_de > tdd_refactor_legacy_etl_architecture": {
     "title": "TDD Refactoring: Legacy ETL, Adapters & Vectorization",
-    "category": "DE Python Engineering",
+    "category": "DE Python and SQL Engineering",
     "sub_topic": "Senior Level",
     "levels": [
       "senior"
@@ -146,6 +194,51 @@
       "dependency-injection",
       "vectorization",
       "pandas",
+      "python"
+    ],
+    "modes": [
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "de_python_and_sql_engineering > senior_de > tdd_strangler_fig_sql_parity": {
+    "title": "TDD Refactoring: Strangler-Fig SQL/dbt & Parity Diffing",
+    "category": "DE Python and SQL Engineering",
+    "sub_topic": "Senior Level",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "tdd",
+      "refactoring",
+      "strangler-fig",
+      "parity-diffing",
+      "dbt",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "de_python_and_sql_engineering > senior_de > wap_and_idempotent_side_effects": {
+    "title": "Safe Re-runs: Write-Audit-Publish (WAP) & Idempotent Side Effects",
+    "category": "DE Python and SQL Engineering",
+    "sub_topic": "Senior Level",
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "safe-reruns",
+      "idempotency",
+      "write-audit-publish",
+      "api-idempotency",
+      "hashing",
+      "architecture",
       "python"
     ],
     "modes": [
@@ -1940,6 +2033,31 @@
       "joins",
       "anti-join",
       "join-fan-out",
+      "null-handling",
+      "sql",
+      "pandas"
+    ],
+    "modes": [
+      "SQL",
+      "Python"
+    ],
+    "stages": 3,
+    "has_companion_mcq": true
+  },
+  "sql_and_pandas > left_join_scd2_temporal_range": {
+    "title": "Senior LEFT JOIN: SCD Type 2 Temporal Range, Pushdown & Skew",
+    "category": "SQL and Pandas",
+    "sub_topic": null,
+    "levels": [
+      "senior"
+    ],
+    "tags": [
+      "left-join",
+      "joins",
+      "scd-type-2",
+      "temporal-join",
+      "predicate-pushdown",
+      "data-skew",
       "null-handling",
       "sql",
       "pandas"

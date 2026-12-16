@@ -98,7 +98,9 @@ ORDER BY c.customer_id;
             "When you place a predicate on a right-side column (`WHERE o.status = 'completed'`) after a `LEFT JOIN`, "
             "any unmatched left rows have `o.status IS NULL`, so the `WHERE` filter silently drops them and turns the "
             "`LEFT JOIN` into an `INNER JOIN`. Placing right-table predicates inside `ON` (or inside a pre-filtered CTE) "
-            "preserves all left rows while matching only qualifying right rows."
+            "preserves all left rows while matching only qualifying right rows. "
+            "Equally important: when counting matched right-table records after a `LEFT JOIN`, always use `COUNT(o.order_id)` instead of `COUNT(*)` — "
+            "`COUNT(*)` counts the `NULL`-padded row as `1` instead of `0`!"
         ),
         "big_o_explanation": (
             "**Time:** O(C + O) for a hash-based LEFT JOIN plus O(C log C) for the final sort.\n"
@@ -117,6 +119,20 @@ ORDER BY c.customer_id;
                 "explanation": (
                     "Because `WHERE` runs after the `LEFT JOIN`, unmatched rows have `o.status = NULL`. "
                     "`NULL = 'completed'` evaluates to UNKNOWN (falsy), eliminating every customer without a completed order."
+                ),
+            },
+            {
+                "question": "In `SELECT c.customer_id, COUNT(*) AS order_count FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id AND o.status = 'completed' GROUP BY c.customer_id`, what value does `order_count` return for Diana (who has ZERO orders)?",
+                "stage_number": 1,
+                "options": [
+                    {"label": "A", "text": "0, because Diana has no rows in `orders`", "is_correct": False},
+                    {"label": "B", "text": "1, because `COUNT(*)` counts the unmatched NULL-padded row; you must use `COUNT(o.order_id)` to get 0", "is_correct": True},
+                    {"label": "C", "text": "NULL, because `COUNT(*)` returns NULL when right-table columns are NULL", "is_correct": False},
+                    {"label": "D", "text": "Diana is dropped from the output automatically", "is_correct": False},
+                ],
+                "explanation": (
+                    "`LEFT JOIN` emits 1 row for Diana with `o.order_id = NULL`. `COUNT(*)` counts rows regardless of NULLs and therefore returns `1` — "
+                    "a classic SQL interview bug. `COUNT(o.order_id)` ignores NULL values and accurately returns `0` for unmatched customers."
                 ),
             },
             {
@@ -204,6 +220,7 @@ ORDER BY c.customer_id;
                 ),
                 "follow_up_probes": [
                     "What is the difference between filtering `o.status = 'completed'` in `ON` vs. in a pre-filtered CTE?",
+                    "If you also add `order_count` to this query, why does `COUNT(*)` return `1` for Bob and Diana while `COUNT(o.order_id)` returns `0`?",
                     "If you also want to filter to a specific customer segment (left-table column), should that go in `ON` or `WHERE`?",
                 ],
             },

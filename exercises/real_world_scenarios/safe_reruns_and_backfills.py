@@ -106,7 +106,7 @@ ORDER BY run_date, order_id;
         "deep_dive": (
             "A naive `INSERT INTO` / `pd.concat` append job duplicates rows every time an orchestrator retries a task. "
             "The three workhorse patterns for **safe re-runs** are: "
-            "(1) **Partition Overwrite (Delete-Write)** — atomically replace only the affected logical date partition(s); "
+            "(1) **Partition Overwrite (Delete-Write)** — atomically replace only the affected logical date partition(s) (in relational databases, wrap scoped `DELETE` + `INSERT` inside a single `BEGIN ... COMMIT` transaction using an explicit `:run_date` parameter rather than `CURRENT_DATE` so failures roll back and dashboards never see a blank day); "
             "(2) **Deterministic MERGE / Upsert** — resolve duplicate or out-of-order updates via a monotonic timestamp + sequence tie-breaker; and "
             "(3) **Windowed Atomic Backfill** — rebuild a parameterized `[start_date, end_date]` slice in a staging table, apply tombstones, validate counts, and atomically swap."
         ),

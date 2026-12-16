@@ -5,7 +5,7 @@ from tests.conftest import get_exercise_modules, extract_test_cases
 
 
 def _all_de_engineering_modules():
-    return get_exercise_modules("de_python_engineering")
+    return get_exercise_modules("de_python_and_sql_engineering")
 
 
 def _all_de_architecture_modules():
@@ -14,7 +14,7 @@ def _all_de_architecture_modules():
 
 def _all_mcq_modules():
     modules = []
-    for folder in ("python_core", "de_architecture", "de_python_engineering", "sql_and_pandas", "real_world_scenarios"):
+    for folder in ("python_core", "de_architecture", "de_python_and_sql_engineering", "sql_and_pandas", "real_world_scenarios"):
         modules.extend(get_exercise_modules(folder))
     return modules
 
@@ -177,11 +177,11 @@ def test_mcq_ui_renders_prefixed_questions_for_single_and_multi_mcqs():
 
 
 def test_split_de_categories_are_mode_pure():
-    """Ensure DE Architecture is 100% MCQ-only and DE Python Engineering is 100% runnable coding."""
+    """Ensure DE Architecture is 100% MCQ-only and DE Python and SQL Engineering is 100% runnable coding."""
     arch_modules = _all_de_architecture_modules()
     eng_modules = _all_de_engineering_modules()
     assert len(arch_modules) == 3
-    assert len(eng_modules) == 4
+    assert len(eng_modules) == 8
 
     for key, mod in arch_modules:
         ex = mod.get_exercise()
@@ -189,4 +189,37 @@ def test_split_de_categories_are_mode_pure():
 
     for key, mod in eng_modules:
         ex = mod.get_exercise()
-        assert ex.get("render_mode") != "mcq", f"{key} in de_python_engineering must be a runnable coding exercise"
+        assert ex.get("render_mode") != "mcq", f"{key} in de_python_and_sql_engineering must be a runnable coding exercise"
+
+
+def test_fx_fallback_and_single_table_caption_render_cleanly():
+    """Regression check: zero JSON warnings on fx_rates DataFrame & table caption on single-table SQL stages."""
+    import os
+    from streamlit.testing.v1 import AppTest
+
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+    def _run_stage(key, category, stage):
+        app_code = (
+            f"import os, streamlit as st\n"
+            f"os.chdir({project_root!r})\n"
+            f"from core import ExerciseManager\n"
+            f"from ui_components import render_exercise\n"
+            f"em = ExerciseManager()\n"
+            f"st.session_state['stage_{key}'] = {stage}\n"
+            f"render_exercise(em.exercises[{key!r}], {key!r}, {category!r})\n"
+        )
+        return AppTest.from_string(app_code, default_timeout=15).run()
+
+    fx_key = "de_python_and_sql_engineering > mid_de > tdd_protocol_fakes_fx_fallback"
+    for stage_num in (1, 2, 3):
+        at_fx = _run_stage(fx_key, "DE Python and SQL Engineering", stage_num)
+        assert list(at_fx.exception) == []
+        assert list(at_fx.warning) == []
+
+    inc_key = "de_python_and_sql_engineering > mid_de > dbt_incremental_lookback_merge"
+    at_inc = _run_stage(inc_key, "DE Python and SQL Engineering", 2)
+    assert list(at_inc.exception) == []
+    assert list(at_inc.warning) == []
+    captions = [c.value for c in at_inc.caption]
+    assert any("Table: `stg_orders` (also available as `df`)" in c for c in captions)

@@ -46,6 +46,8 @@ Change C: Reader runs v2 schema while reading historical files written with v1 s
             "**Mid-Level Format Architecture Rules of Thumb:**\n"
             "- **Avro (Row-Oriented Binary):** Compact binary rows + JSON schema (often paired with Confluent Schema Registry). "
             "Ideal for Kafka streaming, CDC ingestion, and write-heavy workloads where every field of a single record is written/read together.\n"
+            "- **Two-Tier NDJSON / Avro -> Typed Staging:** For drifting SaaS webhooks, land raw events as **NDJSON** (one JSON object per line—splittable & streamable, unlike a single `[{...}]` JSON array that must be parsed from byte 0), "
+            "then cast into typed staging columns (`raw_payload->>'event_id'`) while retaining `raw_payload_json` so newly added fields stay replayable.\n"
             "- **Parquet / ORC (Columnar Binary):** Ideal for analytical queries (Spark, DuckDB, Trino, Snowflake, BigQuery). "
             "Requires buffering batches in memory before flushing to avoid tiny files.\n"
             "- **Small-File Problem:** Over-partitioning (e.g., by high-cardinality `user_id` or `minute`) turns object storage metadata calls (`LIST` + Parquet footer fetches) into the primary bottleneck. Target 128–512 MB files via low-cardinality date partitioning + periodic compaction."
@@ -123,6 +125,20 @@ Change C: Reader runs v2 schema while reading historical files written with v1 s
                 "explanation": (
                     "Avro was designed around writer-schema / reader-schema resolution (including field aliases and defaults). "
                     "With raw Parquet directories, mismatched types across files (e.g., `INT32` in Jan vs `INT64` in Feb) often crash readers unless governed by a table format like Iceberg or Delta Lake."
+                ),
+            },
+            {
+                "question": "An upstream SaaS webhook frequently adds optional nested fields. Why should you land raw events as **NDJSON** (rather than a single JSON array `[{...}, {...}]` or strict Parquet) and keep `raw_payload_json` in your staging model?",
+                "stage_number": 3,
+                "options": [
+                    {"label": "A", "text": "NDJSON is line-delimited so engines can split and stream it in parallel while absorbing schema drift; casting typed columns in dbt while preserving `raw_payload_json` keeps unmapped fields replayable", "is_correct": True},
+                    {"label": "B", "text": "A single JSON array `[{...}]` is splittable across Spark workers while NDJSON must be read on a single core", "is_correct": False},
+                    {"label": "C", "text": "NDJSON enforces strict backward-compatible binary types without a Schema Registry", "is_correct": False},
+                    {"label": "D", "text": "Querying raw JSON directly in BI dashboards is always faster than typed Parquet tables", "is_correct": False},
+                ],
+                "explanation": (
+                    "A monolithic JSON array `[{...}, {...}]` must be parsed sequentially from byte 0 to the closing bracket, preventing parallel splitting. "
+                    "Decoupling ingestion (splittable NDJSON or Schema-Registry Avro) from analytics (typed columnar Parquet/warehouse tables) prevents schema drift from breaking ingestion while keeping raw storage cheap and replayable."
                 ),
             },
         ],

@@ -15,7 +15,7 @@
             "real_world_scenarios > safe_reruns_and_backfills",
             "real_world_scenarios > star_schema_revenue",
             "de_architecture > entry_de > format_tradeoffs_basics",
-            "de_python_engineering > entry_de > tdd_refactor_pure_functions"
+            "de_python_and_sql_engineering > entry_de > tdd_refactor_pure_functions"
         ],
         "duration": 40
     },
@@ -28,8 +28,8 @@
             "real_world_scenarios > data_quality_monitoring",
             "real_world_scenarios > star_schema_revenue",
             "de_architecture > mid_de > format_tradeoffs_analytics_and_streaming",
-            "de_python_engineering > mid_de > tdd_refactor_pipeline_contracts",
-            "de_python_engineering > mid_de > idempotent_python_etl_patterns"
+            "de_python_and_sql_engineering > mid_de > tdd_refactor_pipeline_contracts",
+            "de_python_and_sql_engineering > mid_de > idempotent_python_etl_patterns"
         ],
         "duration": 60
     },
@@ -42,11 +42,11 @@
             "real_world_scenarios > data_quality_monitoring",
             "real_world_scenarios > star_schema_revenue",
             "de_architecture > senior_de > format_tradeoffs_lakehouse_architecture",
-            "de_python_engineering > senior_de > tdd_refactor_legacy_etl_architecture"
+            "de_python_and_sql_engineering > senior_de > tdd_refactor_legacy_etl_architecture"
         ],
         "duration": 60
     },
-    "DE Interview - All 4 Topics": {
+    "DE - 4 Topics: Entry/Mid/Senior (75-Min)": {
         "exercises": [
             "sql_and_pandas > left_join_filters",
             "sql_and_pandas > deduplication_latest_record",
@@ -57,22 +57,40 @@
             "de_architecture > entry_de > format_tradeoffs_basics",
             "de_architecture > mid_de > format_tradeoffs_analytics_and_streaming",
             "de_architecture > senior_de > format_tradeoffs_lakehouse_architecture",
-            "de_python_engineering > entry_de > tdd_refactor_pure_functions",
-            "de_python_engineering > mid_de > tdd_refactor_pipeline_contracts",
-            "de_python_engineering > mid_de > idempotent_python_etl_patterns",
-            "de_python_engineering > senior_de > tdd_refactor_legacy_etl_architecture"
+            "de_python_and_sql_engineering > entry_de > tdd_refactor_pure_functions",
+            "de_python_and_sql_engineering > mid_de > tdd_refactor_pipeline_contracts",
+            "de_python_and_sql_engineering > mid_de > idempotent_python_etl_patterns",
+            "de_python_and_sql_engineering > senior_de > tdd_refactor_legacy_etl_architecture"
         ],
         "duration": 75
     },
-    "DE Interview - Mid/Senior 45-Min Sprint": {
+    "DE - 4 Topics: Entry (20-Min)": {
         "exercises": [
             "sql_and_pandas > left_join_filters",
             "real_world_scenarios > safe_reruns_and_backfills",
-            "de_python_engineering > mid_de > idempotent_python_etl_patterns",
-            "de_python_engineering > senior_de > tdd_refactor_legacy_etl_architecture",
-            "de_architecture > mid_de > format_tradeoffs_analytics_and_streaming",
-            "de_architecture > senior_de > format_tradeoffs_lakehouse_architecture"
+            "de_architecture > entry_de > format_tradeoffs_basics",
+            "de_python_and_sql_engineering > entry_de > tdd_refactor_pure_functions"
         ],
-        "duration": 45
+        "duration": 20
+    },
+    "DE - 4 Topics: Mid (20-Min)": {
+        "exercises": [
+            "sql_and_pandas > left_join_filters",
+            "de_python_and_sql_engineering > mid_de > dbt_incremental_lookback_merge",
+            "de_architecture > mid_de > format_tradeoffs_analytics_and_streaming",
+            "de_python_and_sql_engineering > mid_de > tdd_protocol_fakes_fx_fallback",
+            "de_python_and_sql_engineering > mid_de > idempotent_python_etl_patterns"
+        ],
+        "duration": 20
+    },
+    "DE - 4 Topics: Senior (20-Min)": {
+        "exercises": [
+            "sql_and_pandas > left_join_scd2_temporal_range",
+            "de_python_and_sql_engineering > senior_de > wap_and_idempotent_side_effects",
+            "de_architecture > senior_de > format_tradeoffs_lakehouse_architecture",
+            "de_python_and_sql_engineering > senior_de > tdd_strangler_fig_sql_parity",
+            "de_python_and_sql_engineering > senior_de > tdd_refactor_legacy_etl_architecture"
+        ],
+        "duration": 20
     }
 }

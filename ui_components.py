@@ -87,10 +87,10 @@ def render_exercise(ex, selected_key, selected_category):
             st.write("## Sample Data" if active_title else "### Input Data")
             df = active_data
             if show_data and active_data is not None:
-                if active_extra_tables and isinstance(df, pd.DataFrame):
+                if isinstance(df, pd.DataFrame) and (active_extra_tables or active_table_name != "df"):
                     st.caption(f"Table: `{active_table_name}` (also available as `df`)")
                 if isinstance(df, pd.DataFrame):
-                    st.dataframe(df, use_container_width=True)
+                    st.dataframe(df, width="stretch")
                 elif isinstance(df, str):
                     st.code(df, language="python")
                 else:
@@ -99,7 +99,7 @@ def render_exercise(ex, selected_key, selected_category):
                     for extra_name, extra_df in active_extra_tables.items():
                         if isinstance(extra_df, pd.DataFrame):
                             st.caption(f"Table: `{extra_name}`")
-                            st.dataframe(extra_df, use_container_width=True)
+                            st.dataframe(extra_df, width="stretch")
                         else:
                             st.caption(f"Input Variable: `{extra_name}`")
                             st.write(extra_df)
@@ -169,12 +169,12 @@ def render_exercise(ex, selected_key, selected_category):
                             st.markdown(f"<div style='text-align:center; padding-top:6px; font-weight:600; color:#6c757d;'>{stage_label}</div>", unsafe_allow_html=True)
                         with btn_cols[2]:
                             prev_disabled = current_stage_idx <= 1
-                            if st.button("Prev", disabled=prev_disabled, use_container_width=True):
+                            if st.button("Prev", disabled=prev_disabled, width="stretch"):
                                 st.session_state[stage_key] = current_stage_idx - 1
                                 st.rerun()
                         with btn_cols[3]:
                             next_disabled = current_stage_idx >= total_stages
-                            if st.button("Next", disabled=next_disabled, use_container_width=True):
+                            if st.button("Next", disabled=next_disabled, width="stretch"):
                                 st.session_state[stage_key] = current_stage_idx + 1
                                 st.rerun()
         else:
@@ -187,18 +187,18 @@ def render_exercise(ex, selected_key, selected_category):
                 with st.container():
                     btn_cols = st.columns([2, 0.5, 1.2, 1, 1, 0.5])
                     with btn_cols[0]:
-                        run_clicked = st.button("Run Code", use_container_width=True)
+                        run_clicked = st.button("Run Code", width="stretch")
                     with btn_cols[2]:
                         stage_label = f"Stage {current_stage_idx}/{total_stages}" if current_stage_idx > 0 else "Original"
                         st.markdown(f"<div style='text-align:center; padding-top:6px; font-weight:600; color:#6c757d;'>{stage_label}</div>", unsafe_allow_html=True)
                     with btn_cols[3]:
                         prev_disabled = current_stage_idx <= 1
-                        if st.button("Prev", disabled=prev_disabled, use_container_width=True):
+                        if st.button("Prev", disabled=prev_disabled, width="stretch"):
                             st.session_state[stage_key] = current_stage_idx - 1
                             st.rerun()
                     with btn_cols[4]:
                         next_disabled = current_stage_idx >= total_stages
-                        if st.button("Next", disabled=next_disabled, use_container_width=True):
+                        if st.button("Next", disabled=next_disabled, width="stretch"):
                             st.session_state[stage_key] = current_stage_idx + 1
                             st.rerun()
             else:
@@ -293,14 +293,14 @@ def render_exercise(ex, selected_key, selected_category):
                     st.success("Correct! Your code produced the expected output.")
                     st.write("### Your Output")
                     if isinstance(result, pd.DataFrame):
-                        st.dataframe(result, use_container_width=True)
+                        st.dataframe(result, width="stretch")
                     else:
                         st.write(result)
                 else:
                     st.error("Incorrect. Your output did not match the expected result.")
                     st.write("### Your Output")
                     if isinstance(result, pd.DataFrame):
-                        st.dataframe(result, use_container_width=True)
+                        st.dataframe(result, width="stretch")
                     else:
                         st.write(result)
 
@@ -313,7 +313,7 @@ def render_exercise(ex, selected_key, selected_category):
                     if expected_result is not None:
                         st.write("### Expected Output")
                         if isinstance(expected_result, pd.DataFrame):
-                            st.dataframe(expected_result, use_container_width=True)
+                            st.dataframe(expected_result, width="stretch")
                         else:
                             st.write(expected_result)
 
@@ -362,7 +362,7 @@ def render_exercise(ex, selected_key, selected_category):
         if active_expected_output is not None:
             with st.expander("Expected Output"):
                 if isinstance(active_expected_output, pd.DataFrame):
-                    st.dataframe(active_expected_output, use_container_width=True)
+                    st.dataframe(active_expected_output, width="stretch")
                 else:
                     st.write(active_expected_output)
 
