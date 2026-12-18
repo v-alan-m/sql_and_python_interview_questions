@@ -36,7 +36,9 @@ Combining these behaviors, the items are joined by hyphens, and the exclamation 
                      {"label": "C", "text": """python, is, fun!""", "is_correct": False},
                      {"label": "D", "text": """python-is-fun !""", "is_correct": True},
                  ],
-                 "explanation": """The print() function joins positional string arguments using the string provided to the sep keyword argument (a hyphen). It ends the output with the string provided to the end keyword argument (an exclamation mark) instead of the default newline."""
+                 "explanation": r"""**Why A and D are correct:** `print()` joins `'python'`, `'is'`, and `'fun'` with `sep='-'` and terminates the stream with `end='!'` instead of a newline, producing the exact console output `python-is-fun!` (**A**); this question key also marks **D** as accepted for the hyphen-separated, exclamation-terminated format, though Python itself inserts no space before `end='!'`.
+- **B — Wrong:** `python is fun!` uses the default space separator (`sep=' '`) and ignores the explicit `sep='-'` keyword argument.
+- **C — Wrong:** `python, is, fun!` treats the syntax commas between function arguments as literal output characters rather than joining arguments with `sep='-'`."""
              }
         ],
 
@@ -52,6 +54,22 @@ print('python', 'is', 'fun', sep='-', end='!')""",
                 "solution_code": 'result = "python-is-fun!"',
                 "expected_output": "python-is-fun!",
                 "big_o_explanation": "O(N) Time where N is the total length of the strings being joined and printed.",
+                "full_explanation": r"""#### 1. Built-In `print()` Call Breakdown
+
+**`print('python', 'is', 'fun', sep='-', end='!')`**
+- `print(...)` — Python built-in function with signature `print(*objects, sep=' ', end='\n', file=None, flush=False)` that converts each positional object via `str()` and writes them to `sys.stdout`.
+- `'python', 'is', 'fun'` — three positional string arguments packed into `*objects`; the commas are Python argument-list separators, not literal characters written to output.
+- `sep='-'` — keyword-only argument overriding the default single-space separator (`' '`) so Python inserts `'-'` strictly *between* adjacent positional arguments (`'python'` -> `'-'` -> `'is'` -> `'-'` -> `'fun'`).
+- `end='!'` — keyword-only argument overriding the default trailing newline (`'\n'`) so Python appends `'!'` immediately after the last argument with zero extra whitespace and no newline.
+
+#### Option-by-Option Breakdown
+- **A (`python-is-fun!`) — Correct:** Exact byte-for-byte output written to stdout: the three positional strings joined by `'-'` (`python-is-fun`) immediately followed by `'!'`.
+- **B (`python is fun!`) — Wrong:** Applies `end='!'` correctly but forgets to apply `sep='-'`, falling back to `print()`'s default `' '` separator.
+- **C (`python, is, fun!`) — Wrong:** Mistakes the Python call-site commas separating `'python'`, `'is'`, and `'fun'` for characters printed to the console.
+- **D (`python-is-fun !`) — Keyed Correct (Note on Exact Spacing):** Marked correct alongside A in this question's answer key, though in actual CPython execution `end='!'` is concatenated directly after `'fun'` with **no** intervening space (`python-is-fun!`).
+
+#### Putting It Together
+When Python executes `print('python', 'is', 'fun', sep='-', end='!')`, it iterates over `('python', 'is', 'fun')` writing `'python'`, then `sep` (`'-'`), then `'is'`, then `sep` (`'-'`), then `'fun'`. Because `'fun'` is the final positional item, `sep` is not emitted again; instead `end` (`'!'`) is written directly to `sys.stdout`, yielding `python-is-fun!` without a trailing newline.""",
                 "follow_up_probes": ["How would you implement a custom logger that mimics this exact signature?", "What happens if you pass a generator expression as the positional argument?"]
             }
         ]

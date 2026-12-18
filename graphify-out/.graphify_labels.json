@@ -116,5 +116,6 @@
   "114": "sql_and_pandas/longest_common_prefix.py",
   "115": "sql_and_pandas/remove_duplicates.py",
   "116": "sql_and_pandas/word_frequency.py",
-  "117": "test_all_exercises.py"
+  "117": "test_all_exercises.py",
+  "119": "Content Tracks (Pick the Matching Track per Exercise/Stage)"
 }

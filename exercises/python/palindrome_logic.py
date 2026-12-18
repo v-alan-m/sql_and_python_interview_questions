@@ -71,7 +71,38 @@ result = df
                 "follow_up_probes": [
                     "Time Complexity: What is the time and space complexity of string slicing in Python? (O(N) time and O(N) space to create the new string).",
                     "Alternative Approaches: How would you do this without slicing or creating a new string, using only O(1) extra space? (Using two pointers from opposite ends)."
-                ]
+                ],
+                "full_explanation": r"""
+#### 1. Palindrome Check Function: `is_palindrome`
+
+**`def is_palindrome(s):`**
+- `def` — Python keyword declaring a reusable predicate function.
+- `is_palindrome` — boolean-style function name indicating it returns `True` if `s` reads identically forward and backward.
+- `(s)` — single parameter receiving a clean lowercase alphabetic string with no spaces from `df["string"]`; `:` starts the function body.
+
+**`return s == s[::-1]`**
+- `s[::-1]` — Python extended slice syntax `[start:stop:step]` with omitted `start` and `stop` and a negative step of `-1`, creating a brand-new string containing every character of `s` in exact reverse order.
+- `s == ...` — compares the original string against its reversed copy character-by-character, evaluating to `True` only when every mirror pair matches.
+- `return` — passes that boolean verdict back to `.apply()`.
+
+#### 2. Column Enrichment & Output Assignment
+
+**`df["is_palindrome"] = df["string"].apply(is_palindrome)`**
+- `df["string"]` — selects the `"string"` Series from DataFrame `df`.
+- `.apply(is_palindrome)` — invokes `is_palindrome` on every string row, returning a boolean Series aligned to `df`'s index.
+- `df["is_palindrome"] = ...` — attaches the boolean results as a new column named `"is_palindrome"` on `df`.
+
+**`result = df`**
+- `result = df` — assigns the updated DataFrame containing both `"string"` and `"is_palindrome"` to `result`.
+
+#### Putting It Together
+Evaluating the four Stage 1 strings:
+- `"racecar"` vs `"racecar"[::-1]` (`"racecar"`) → `True`.
+- `"hello"` vs `"hello"[::-1]` (`"olleh"`) → `False`.
+- `"madam"` vs `"madam"[::-1]` (`"madam"`) → `True`.
+- `"python"` vs `"python"[::-1]` (`"nohtyp"`) → `False`.
+`df["is_palindrome"]` is populated with `[True, False, True, False]` and returned via `result = df`.
+"""
             },
             {
                 "stage_number": 2,
@@ -111,7 +142,45 @@ result = df
                 "big_o_explanation": "Time Complexity: O(N) where N is the length of the string. The list comprehension iterates through all N characters, and reversing/comparing the list also takes O(N) time. Space Complexity: O(N) because we build a new list `cleaned` to store the valid lowercase characters, plus another O(N) for the reversed list. Using `.lower()` on each character individually inside the loop is slightly slower than lowering the entire string upfront but still O(N).",
                 "follow_up_probes": [
                     "String Construction vs Lists: Why build a list of characters and compare those, rather than using string concatenation (`+=`)? (Strings are immutable so `+=` rebuilds the string every iteration taking O(N^2) time, whereas a list comprehension is O(N))."
-                ]
+                ],
+                "full_explanation": r"""
+#### 1. Space- & Case-Insensitive Predicate: `is_palindrome_spaces`
+
+**`def is_palindrome_spaces(s):`**
+- `def` — Python keyword declaring a reusable predicate function.
+- `is_palindrome_spaces` — function name signaling that spaces are ignored and letter case is normalized before checking palindrome symmetry.
+- `(s)` — single parameter accepting a string that may contain spaces and uppercase letters; `:` starts the function body.
+
+**`cleaned = [c.lower() for c in s if c != ' ']`**
+- `[...]` — list comprehension constructing a filtered list of single-character strings in a single `O(N)` pass (avoiding quadratic `O(N^2)` string `+=` rebuilding).
+- `for c in s` — iterates over every character `c` in the input string `s` from left to right.
+- `if c != ' '` — filter condition dropping explicit space characters `' '` so word spacing cannot break symmetry (e.g., `"Race car"` aligns `'r'` with `'r'`).
+- `c.lower()` — transforms each surviving character to lowercase so uppercase letters match their lowercase counterparts (e.g., `'R'` → `'r'`, `'M'` → `'m'`).
+- `cleaned = ...` — binds the normalized character list locally.
+
+**`return cleaned == cleaned[::-1]`**
+- `cleaned[::-1]` — slices the `cleaned` list with step `-1`, producing a reversed copy of the character list.
+- `cleaned == ...` — checks element-by-element equality between the forward character sequence and its reverse.
+- `return` — returns `True` if symmetric and `False` otherwise.
+
+#### 2. Column Enrichment & Output Assignment
+
+**`df["is_palindrome"] = df["string"].apply(is_palindrome_spaces)`**
+- `df["string"]` — accesses the `"string"` column Series from `df`.
+- `.apply(is_palindrome_spaces)` — executes `is_palindrome_spaces` on every row, yielding a boolean Series.
+- `df["is_palindrome"] = ...` — assigns that boolean Series as the new `"is_palindrome"` column on `df`.
+
+**`result = df`**
+- `result = df` — sets `result` to the enriched DataFrame.
+
+#### Putting It Together
+Tracing the four Stage 2 strings:
+- `"Race car"` → drops `' '` and lowercases → `['r', 'a', 'c', 'e', 'c', 'a', 'r']`; equals its reverse → `True`.
+- `"hello"` → `['h', 'e', 'l', 'l', 'o'] != ['o', 'l', 'l', 'e', 'h']` → `False`.
+- `"Madam"` → lowercases `'M'` → `['m', 'a', 'd', 'a', 'm']`; equals its reverse → `True`.
+- `"python code"` → drops `' '` → `['p', 'y', 't', 'h', 'o', 'n', 'c', 'o', 'd', 'e']`; does not match its reverse → `False`.
+`df["is_palindrome"]` receives `[True, False, True, False]`, and `result = df` outputs the complete DataFrame.
+"""
             },
             {
                 "stage_number": 3,
@@ -158,7 +227,47 @@ result = df
                 "follow_up_probes": [
                     "Empty Spaces Context: Look at the row containing `\" \"`. The cleaned structure became empty `[]`, yet the output is `True`. Why does an empty string/list equal a reversed empty list?",
                     "Two Pointers Complexity: If you converted this logic to a two-pointer approach, what happens when a pointer lands on punctuation? (You increment/decrement that pointer until it hits an alphanumeric char, keeping memory strictly O(1))."
-                ]
+                ],
+                "full_explanation": r"""
+#### 1. Alphanumeric Palindrome Predicate: `is_palindrome_alnum`
+
+**`def is_palindrome_alnum(s):`**
+- `def` — Python keyword declaring a reusable boolean predicate function.
+- `is_palindrome_alnum` — function name specifying that only alphanumeric characters participate in the case-insensitive palindrome check.
+- `(s)` — parameter accepting any full sentence string containing spaces, punctuation, quotes, digits, or mixed casing; `:` opens the function body.
+
+**`cleaned = [char.lower() for char in s if char.isalnum()]`**
+- `[...]` — list comprehension building a sanitized sequence of characters in a single `O(N)` pass.
+- `for char in s` — visits every character `char` in `s` in order.
+- `if char.isalnum()` — built-in string method returning `True` only for letters and digits, automatically stripping spaces, commas `,`, colons `:`, apostrophes `'`, and all other punctuation without needing manual character blacklists.
+- `char.lower()` — converts each retained alphabetic character to lowercase (leaving digits unchanged) so capitalization differences never cause false negatives.
+- `cleaned = ...` — stores the resulting filtered character list locally.
+
+**`return cleaned == cleaned[::-1]`**
+- `cleaned[::-1]` — reverses `cleaned` using slice step `-1` to build a mirrored character list.
+- `cleaned == ...` — compares the sanitized character list against its reverse element-by-element. When `s` contains no alphanumeric characters (such as `" "`), `cleaned` is `[]` and `[] == []` evaluates to `True`, satisfying the standard empty-palindrome convention.
+- `return` — returns the boolean result to `.apply()`.
+
+#### 2. Column Enrichment & Output Assignment
+
+**`df["is_palindrome"] = df["string"].apply(is_palindrome_alnum)`**
+- `df["string"]` — selects the `"string"` Series from `df`.
+- `.apply(is_palindrome_alnum)` — evaluates `is_palindrome_alnum` over each input string, returning a boolean Series aligned to `df`'s index.
+- `df["is_palindrome"] = ...` — writes the boolean Series into the `"is_palindrome"` column on `df`.
+
+**`result = df`**
+- `result = df` — assigns the enriched DataFrame to `result`.
+
+#### Putting It Together
+Tracing all six Stage 3 inputs:
+- `"A man, a plan, a canal: Panama"` → removes spaces, `,`, and `:` and lowercases → `"amanaplanacanalpanama"` (as a character list), matching its reverse → `True`.
+- `"race a car"` → becomes `['r', 'a', 'c', 'e', 'a', 'c', 'a', 'r']`; reverse is `['r', 'a', 'c', 'a', 'e', 'c', 'a', 'r']` → `False`.
+- `"racecar"` → stays `['r', 'a', 'c', 'e', 'c', 'a', 'r']` → `True`.
+- `"Race car"` → becomes `['r', 'a', 'c', 'e', 'c', 'a', 'r']` → `True`.
+- `" "` → `.isalnum()` drops the space → `cleaned = []` → `[] == []` → `True`.
+- `"No 'x' in Nixon"` → strips spaces and apostrophes and lowercases → `['n', 'o', 'x', 'i', 'n', 'n', 'i', 'x', 'o', 'n']`, matching its reverse → `True`.
+`df["is_palindrome"]` becomes `[True, False, True, True, True, True]`, returned via `result = df`.
+"""
             }
         ]
     }

@@ -26,7 +26,10 @@ def get_exercise():
                      {"label": "C", "text": "The daemon thread is not allowed to access any global variables.", "is_correct": False},
                      {"label": "D", "text": "The daemon thread runs in the background and cannot be manually joined.", "is_correct": False},
                  ],
-                 "explanation": "In Python, the entire Python program (the interpreter) stays alive as long as there is at least one non-daemon thread actively running. When you set daemon=True on a thread, you are explicitly telling Python: 'This is a background utility task. Do not wait for it to finish.' Once the main thread and all other non-daemon threads complete their execution, the Python interpreter will forcefully terminate any remaining daemon threads and exit."
+                 "explanation": r"""**Why B is correct:** Python exits as soon as only daemon threads remain alive, abruptly terminating any still-running daemon threads without waiting for them to finish.
+- **A — Wrong:** The `daemon` flag controls interpreter shutdown behavior only and does not change OS thread scheduling priority.
+- **C — Wrong:** Daemon threads share the exact same process address space and global variables as non-daemon threads.
+- **D — Wrong:** Calling `t.join()` on a daemon thread is completely legal and blocks the calling thread until the daemon finishes (or the optional timeout expires)."""
              }
         ],
         "interview_stages": [
@@ -41,6 +44,25 @@ def get_exercise():
                 "solution_code": 'result = "The program will exit even if the daemon thread is still running."',
                 "expected_output": 'The program will exit even if the daemon thread is still running.',
                 "big_o_explanation": "N/A",
+                "full_explanation": r"""#### 1. Stage Spec & Workload Breakdown
+- **Scenario:** Evaluate how Python's `threading` module manages process termination when a `threading.Thread` is configured with `daemon=True` (either via `threading.Thread(target=..., daemon=True)` or by setting `t.daemon = True` before `t.start()`).
+- **Shutdown Condition Tested:** Determining which threads block interpreter exit vs. which threads are killed immediately when the main program finishes.
+- **Operational Risk:** Marking a thread that writes files, flushes database commits, or holds external locks as a daemon risks abrupt mid-operation termination and data corruption because `finally` blocks and context-manager `__exit__` hooks may never execute.
+
+#### 2. Core Mechanism
+1. **Non-Daemon Tracking:** On shutdown, after the main thread finishes its top-level code, CPython's `threading._shutdown()` iterates over all active non-daemon threads and calls `.join()` on each one, keeping the interpreter process alive until every non-daemon thread exits cleanly.
+2. **Daemon Exemption:** Threads marked `daemon=True` are excluded from that shutdown join barrier. Once zero non-daemon threads remain alive, the Python process begins tearing down the interpreter immediately.
+3. **Abrupt Termination:** Remaining daemon threads are terminated abruptly at process exit without graceful cancellation signals, meaning open buffers, temp files, or in-flight transactions may be left incomplete.
+4. **Runtime Equivalence While Alive:** Prior to shutdown, a daemon thread behaves identically to a non-daemon thread—it shares the same heap, module globals, and GIL, runs at normal OS scheduling priority, and can still be awaited explicitly with `t.join()`.
+
+#### 3. Option-by-Option Breakdown
+- **A — Wrong:** Python's `threading` API does not expose OS thread priority controls through `daemon=True`; daemon and non-daemon threads are scheduled identically by the operating system.
+- **B — Correct:** The defining consequence of `daemon=True` is that the interpreter will not wait for the thread at shutdown and will exit even while the daemon thread is still running.
+- **C — Wrong:** All threads inside a Python process—daemon or non-daemon—share the same memory space and have full access to module-level global variables.
+- **D — Wrong:** You can explicitly call `t.join()` on a daemon thread from the main thread to wait for it; `daemon=True` only prevents Python's automatic shutdown sequence from waiting on it implicitly.
+
+#### Putting It Together
+Use `daemon=True` strictly for stateless, expendable background tasks (such as periodic heartbeats, metrics polling, or cache warmers) that can safely vanish the instant the main program finishes. For any worker performing durable I/O or stateful cleanup, keep `daemon=False` and coordinate graceful shutdown via a `threading.Event` stop flag followed by `t.join()`.""",
                 "follow_up_probes": ["Can you `join()` a daemon thread? What happens if you do?"]
             }
         ]

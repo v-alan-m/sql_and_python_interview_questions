@@ -102,8 +102,10 @@ result = aggregate_daily_revenue(cleaned)
                     {"label": "D", "text": "It eliminates the need for unit tests on downstream aggregations", "is_correct": False},
                 ],
                 "explanation": (
-                    "Explicit schema guards establish a clear data contract at the pipeline boundary, making failures immediate, "
-                    "diagnosable, and easy to unit test with minimal fixtures."
+                    "**Why B is correct:** Running schema validation at the pipeline boundary fails fast with one clear contract error listing every missing column, rather than crashing with a cryptic `KeyError` halfway through transformations.\n"
+                    "- **A — Wrong:** Pandas filters DataFrames regardless of column ordering; schema validation checks required column presence rather than alphabetical sorting.\n"
+                    "- **C — Wrong:** Validating column names is a lightweight in-memory set check and performs no Parquet conversion or serialization.\n"
+                    "- **D — Wrong:** Schema guards only verify structure, so downstream filtering and aggregation logic still requires dedicated unit tests."
                 ),
             },
             {
@@ -116,8 +118,10 @@ result = aggregate_daily_revenue(cleaned)
                     {"label": "D", "text": "DLQs use zero disk storage", "is_correct": False},
                 ],
                 "explanation": (
-                    "Silently dropping invalid rows makes financial or user metrics drift without alerting anyone. "
-                    "Quarantining bad records with a `rejection_reason` lets valid rows flow while enabling alerts, root-cause analysis, and safe replays."
+                    "**Why B is correct:** Routing malformed rows to a dead-letter queue with explicit rejection reasons lets valid data flow while preserving auditability, alerting, root-cause analysis, and safe replay after upstream fixes.\n"
+                    "- **A — Wrong:** `df.dropna()` is not deprecated in Pandas; its production risk is silently erasing bad records without traceability.\n"
+                    "- **C — Wrong:** A DLQ isolates and tags invalid records for inspection and replay rather than inventing or repairing missing primary keys.\n"
+                    "- **D — Wrong:** Persisting quarantined records and rejection metadata consumes storage, which is a deliberate trade-off for observability."
                 ),
             },
             {
@@ -130,8 +134,10 @@ result = aggregate_daily_revenue(cleaned)
                     {"label": "D", "text": "Floating-point rounding changed because of test ordering", "is_correct": False},
                 ],
                 "explanation": (
-                    "Mutating caller-owned DataFrames violates function purity and breaks test isolation. "
-                    "Always copy (`out = df.copy()`) or use `.assign(...)` inside transform functions."
+                    "**Why B is correct:** Mutating a caller-owned DataFrame in place (`df['net'] = ...` without `.copy()` or `.assign()`) leaks state into the shared fixture, causing subsequent tests to fail depending on execution order.\n"
+                    "- **A — Wrong:** Python's garbage collector never frees objects still referenced by active fixtures and does not cause order-dependent value drift.\n"
+                    "- **C — Wrong:** Pandas DataFrames can be safely reused across pytest cases as long as transformation helpers never mutate them in place.\n"
+                    "- **D — Wrong:** Floating-point arithmetic on identical inputs is deterministic regardless of test ordering; the mutated fixture data caused the failures."
                 ),
             },
         ],
@@ -191,6 +197,95 @@ cleaned = clean_events(df)
 assert list(cleaned["line_total"]) == [40.0, 60.0, 30.0, 30.0]
 result = aggregate_daily_revenue(cleaned)
 """,
+                "full_explanation": r"""
+#### 1. Schema Contract Constant & Validator: `validate_schema`
+
+**`REQUIRED_COLS = {"event_id", "event_date", "status", "unit_price", "quantity"}`**
+- `REQUIRED_COLS =` — defines a module-level constant storing the pipeline's required input schema in one authoritative place.
+- `{ ... }` — Python `set` literal enabling fast O(1) membership and clean set-difference (`-`) checks against incoming DataFrame columns.
+
+**`def validate_schema(df, required_cols=REQUIRED_COLS):`**
+- `def` — declares an isolated schema-guard function runnable before any transformation logic.
+- `validate_schema` — descriptive name expressing its single contract-verification responsibility.
+- `df` — input DataFrame whose columns are validated.
+- `required_cols=REQUIRED_COLS` — defaults to the canonical schema set while still allowing unit tests to inject custom column contracts; `:` opens the body.
+
+**`missing = required_cols - set(df.columns)`**
+- `set(df.columns)` — converts the DataFrame's column index into a Python `set`.
+- `required_cols - ...` — set difference collecting every required column absent from `df` in a single expression (extra columns are allowed, supporting forward-compatible schema evolution).
+- `missing =` — stores the resulting set of absent column names.
+
+**`if missing:`**
+- `if missing:` — checks whether the `missing` set is non-empty (truthy), proceeding silently when all required columns are present.
+
+**`raise ValueError(f"Missing required columns: {sorted(missing)}")`**
+- `sorted(missing)` — sorts missing column names alphabetically so error messages and unit test assertions are deterministic regardless of set hash ordering.
+- `raise ValueError(...)` — fails fast at the pipeline boundary with a clear diagnostic contract error instead of throwing a mid-pipeline `KeyError`.
+
+#### 2. Row Cleaning Stage: `clean_events`
+
+**`def clean_events(df):`**
+- `def clean_events(df):` — declares the pure filtering and line-total computation stage.
+
+**`validate_schema(df)`**
+- `validate_schema(df)` — enforces the input schema contract before referencing `"status"`, `"unit_price"`, or `"quantity"`.
+
+**`out = df[df["status"] == "completed"].copy()`**
+- `df["status"] == "completed"` — builds a vectorized boolean mask selecting only completed sales rows (excluding `"cancelled"`).
+- `df[...]` — filters `df` to matching rows.
+- `.copy()` — allocates an independent DataFrame so adding `"line_total"` on the next line never mutates the caller's `df` or triggers `SettingWithCopyWarning`; `out =` binds the copy.
+
+**`out["line_total"] = out["unit_price"] * out["quantity"]`**
+- `out["unit_price"] * out["quantity"]` — vectorized element-wise multiplication computing revenue per line item.
+- `out["line_total"] =` — attaches the new computed column onto the copied DataFrame `out`.
+
+**`return out`**
+- `return out` — returns the cleaned, enriched DataFrame to the caller or next pipeline stage.
+
+#### 3. Daily Aggregation Stage: `aggregate_daily_revenue`
+
+**`def aggregate_daily_revenue(cleaned_df):`**
+- `def aggregate_daily_revenue(cleaned_df):` — declares the pure aggregation stage accepting a DataFrame that already contains `"event_date"` and `"line_total"`.
+
+**`return (cleaned_df.groupby("event_date", as_index=False)["line_total"].sum().rename(columns={"line_total": "daily_revenue"}).sort_values("event_date").reset_index(drop=True))`**
+- `(...)` — parenthesized multi-line method chain computing and returning the aggregated DataFrame in one clean pipeline expression.
+- `.groupby("event_date", as_index=False)` — groups rows by `"event_date"` while keeping `"event_date"` as a regular column (rather than turning it into the index).
+- `["line_total"].sum()` — sums `"line_total"` within each date group.
+- `.rename(columns={"line_total": "daily_revenue"})` — renames the summed column to the target output schema name `"daily_revenue"`.
+- `.sort_values("event_date")` — sorts dates chronologically ascending.
+- `.reset_index(drop=True)` — assigns a clean `0..D-1` integer index before returning.
+
+#### 4. Per-Stage TDD Assertions & Execution
+
+**`try:`**
+- `try:` — begins the negative-path assertion block verifying that `validate_schema` rejects incomplete schemas.
+
+**`validate_schema(pd.DataFrame({"event_id": ["E1"]}))`**
+- `pd.DataFrame({"event_id": ["E1"]})` — minimal 1-column test fixture missing 4 required columns.
+- `validate_schema(...)` — expected to raise `ValueError`.
+
+**`raise AssertionError("Expected ValueError for missing columns")`**
+- `raise AssertionError(...)` — fails loudly if `validate_schema` erroneously accepts the incomplete DataFrame.
+
+**`except ValueError:`**
+- `except ValueError:` — catches only the expected `ValueError`, confirming the schema guard works.
+
+**`pass`**
+- `pass` — no-op completing the expected-exception check.
+
+**`cleaned = clean_events(df)`**
+- `cleaned = clean_events(df)` — runs the row-cleaning pipeline stage (`clean_events`) on the input `df` (`raw_events`) and stores the non-mutating output.
+
+**`assert list(cleaned["line_total"]) == [40.0, 60.0, 30.0, 30.0]`**
+- `list(cleaned["line_total"])` — extracts the computed line totals as a plain Python list for exact assertion.
+- `assert ... == [40.0, 60.0, 30.0, 30.0]` — verifies `clean_events` dropped the cancelled row (`E2`) and calculated `unit_price * quantity` accurately for all 4 surviving rows.
+
+**`result = aggregate_daily_revenue(cleaned)`**
+- `aggregate_daily_revenue(cleaned)` — aggregates `cleaned` into daily totals; `result =` binds the final DataFrame.
+
+#### Putting It Together
+First, `validate_schema` proves a 1-column fixture raises `ValueError`. Next, `clean_events(df)` validates all 5 required columns on `raw_events`, drops cancelled `E2` (`50.0 * 1`), and computes `line_total` for the 4 completed rows: `E1` (`20.0 * 2 = 40.0`) and `E3` (`15.0 * 4 = 60.0`) on `2024-04-01`, plus `E4` (`30.0 * 1 = 30.0`) and `E5` (`10.0 * 3 = 30.0`) on `2024-04-02`. Finally, `aggregate_daily_revenue(cleaned)` sums them into `2024-04-01 -> 100.0` and `2024-04-02 -> 60.0` as `result`.
+""",
                 "expected_output": pd.DataFrame({
                     "event_date": ["2024-04-01", "2024-04-02"],
                     "daily_revenue": [100.0, 60.0],
@@ -249,6 +344,85 @@ assert len(dead_letter_df) == 3
 
 result = dead_letter_df
 """,
+                "full_explanation": r"""
+#### 1. Contract Constant & Row Classifier: `get_rejection_reason`
+
+**`VALID_STATUSES = {"completed", "refunded"}`**
+- `VALID_STATUSES =` — module-level allowlist constant naming the only accepted event statuses.
+- `{"completed", "refunded"}` — Python `set` providing O(1) membership lookups (`not in VALID_STATUSES`).
+
+**`def get_rejection_reason(row):`**
+- `def get_rejection_reason(row):` — declares a pure single-row validator returning the highest-priority rejection reason string, or `None` when the row satisfies every contract rule.
+
+**`if pd.isna(row["event_id"]):`**
+- `pd.isna(...)` — Pandas null detector that safely catches Python `None`, NumPy `np.nan`, and Pandas `pd.NA` (unlike `row["event_id"] is None`, which misses `NaN`).
+- `if ...:` — Rule 1 (highest priority): checks for missing primary keys before evaluating status or quantity.
+
+**`return "missing_event_id"`**
+- `return "missing_event_id"` — exits immediately with the exact contract tag so multi-defect rows deterministically receive their highest-priority failure reason.
+
+**`if row["status"] not in VALID_STATUSES:`**
+- `row["status"] not in VALID_STATUSES` — Rule 2: tests whether the row's status falls outside `{"completed", "refunded"}` (e.g., `"pending"`).
+
+**`return "invalid_status"`**
+- `return "invalid_status"` — immediately classifies the row as an invalid-status rejection.
+
+**`if pd.isna(row["quantity"]) or row["quantity"] <= 0:`**
+- `pd.isna(row["quantity"])` — guards against null quantities before numeric comparison (since `NaN <= 0` evaluates `False` in IEEE-754 floating point and would otherwise slip through!).
+- `or` — short-circuit logical OR rejecting null or non-positive values.
+- `row["quantity"] <= 0` — Rule 3: rejects zero and negative quantities (such as `-1`).
+
+**`return "non_positive_quantity"`**
+- `return "non_positive_quantity"` — returns the contract tag for null, zero, or negative quantities.
+
+**`return None`**
+- `return None` — reached only when all three contract checks pass, signaling a valid record.
+
+#### 2. Valid vs. Dead-Letter Splitter: `split_valid_and_dead_letter`
+
+**`def split_valid_and_dead_letter(df):`**
+- `def split_valid_and_dead_letter(df):` — declares the non-mutating routing stage returning a `(valid_df, dead_letter_df)` tuple.
+
+**`reasons = df.apply(get_rejection_reason, axis=1)`**
+- `df.apply(get_rejection_reason, axis=1)` — evaluates `get_rejection_reason` row-by-row (`axis=1`), producing an index-aligned `Series` containing either `None` (valid) or a rejection string (invalid).
+- `reasons =` — stores the classification `Series`.
+
+**`valid_df = df[reasons.isna()].copy().reset_index(drop=True)`**
+- `reasons.isna()` — boolean mask selecting rows where `get_rejection_reason` returned `None`.
+- `df[...].copy()` — extracts an independent copy of all valid rows without mutating `df`.
+- `.reset_index(drop=True)` — resets the filtered index to a clean `0..V-1` RangeIndex; `valid_df =` binds the clean DataFrame.
+
+**`dead_letter_df = df[reasons.notna()].copy()`**
+- `reasons.notna()` — exact logical complement of `reasons.isna()`, selecting every rejected row so valid and dead-letter outputs form a complete partition of `df`.
+- `df[...].copy()` — allocates an independent copy so attaching `"rejection_reason"` does not alter `df`.
+
+**`dead_letter_df["rejection_reason"] = reasons[reasons.notna()]`**
+- `reasons[reasons.notna()]` — slices the rejection strings keeping their original row indices so Pandas aligns each reason precisely with its matching row in `dead_letter_df` before resetting the index.
+- `dead_letter_df["rejection_reason"] =` — adds the audit column documenting why each row was quarantined.
+
+**`dead_letter_df = dead_letter_df.reset_index(drop=True)`**
+- `.reset_index(drop=True)` — re-indexes `dead_letter_df` cleanly to `0..D-1` *after* index-aligned assignment of `reasons`.
+
+**`return valid_df, dead_letter_df`**
+- `return valid_df, dead_letter_df` — returns both DataFrames as a 2-tuple so callers can load `valid_df` downstream and persist `dead_letter_df` for alerting and replay.
+
+#### 3. Contract Assertions & Result Assembly
+
+**`valid_df, dead_letter_df = split_valid_and_dead_letter(df)`**
+- `valid_df, dead_letter_df =` — tuple-unpacks the two returned DataFrames from `split_valid_and_dead_letter(df)`.
+
+**`assert list(valid_df["event_id"]) == ["E1", "E5"]`**
+- `assert list(valid_df["event_id"]) == ["E1", "E5"]` — verifies that exactly the two compliant rows (`E1` and `E5`) passed into `valid_df` in order.
+
+**`assert len(dead_letter_df) == 3`**
+- `assert len(dead_letter_df) == 3` — verifies that all three invalid rows were captured in `dead_letter_df` with zero silent drops.
+
+**`result = dead_letter_df`**
+- `result = dead_letter_df` — assigns the quarantined dead-letter DataFrame as the expected stage output.
+
+#### Putting It Together
+Scanning the 5 rows of `raw_events`: `E1` (`completed`, `2`) and `E5` (`completed`, `5`) pass all three rules (`None`) and enter `valid_df`. Meanwhile, row 2 (`event_id=None`) fails Rule 1 with `"missing_event_id"`, `E3` (`status="pending"`) fails Rule 2 with `"invalid_status"`, and `E4` (`status="refunded"`, `quantity=-1`) passes Rules 1–2 and fails Rule 3 with `"non_positive_quantity"`. Those 3 rows plus their aligned `"rejection_reason"` tags form `dead_letter_df`, which becomes `result`.
+""",
                 "expected_output": pd.DataFrame({
                     "event_id": [None, "E3", "E4"],
                     "status": ["completed", "pending", "refunded"],
@@ -296,6 +470,46 @@ pd.testing.assert_frame_equal(df, before_snapshot)
 pd.testing.assert_frame_equal(first_call, second_call)
 
 result = first_call
+""",
+                "full_explanation": r"""
+#### 1. Pure Non-Mutating Transform: `apply_discounts`
+
+**`def apply_discounts(df):`**
+- `def` — declares a pure transformation function designed for strict test isolation.
+- `apply_discounts(df)` — accepts a caller-owned orders DataFrame (`order_id`, `price`, `discount_pct`) without modifying it in place; `:` opens the body.
+
+**`return df.assign(net_price=df["price"] * (1.0 - df["discount_pct"]))`**
+- `1.0 - df["discount_pct"]` — vectorized subtraction computing the payable fraction for every row (e.g., `0.10` discount yields `0.90`).
+- `df["price"] * (...)` — vectorized multiplication computing each order's discounted net price while leaving the original `df["price"]` column untouched.
+- `df.assign(net_price=...)` — Pandas functional method that always returns a **brand-new** DataFrame containing all existing columns plus the newly added `"net_price"` column, never mutating the caller's `df`.
+- `return` — hands the new DataFrame back to the caller.
+
+#### 2. Immutability & Idempotency Assertions
+
+**`before_snapshot = df.copy()`**
+- `df.copy()` — takes an independent deep copy of the original input fixture before invoking `apply_discounts`.
+- `before_snapshot =` — stores that baseline state so we can prove afterward that `df` was untouched.
+
+**`first_call = apply_discounts(df)`**
+- `first_call = apply_discounts(df)` — runs the discount calculation once against `df` and captures the resulting DataFrame.
+
+**`second_call = apply_discounts(df)`**
+- `second_call = apply_discounts(df)` — invokes the exact same function a second time on the exact same `df` fixture; a mutating helper would double-apply the discount or pollute columns here.
+
+**`pd.testing.assert_frame_equal(df, before_snapshot)`**
+- `pd.testing.assert_frame_equal(...)` — Pandas assertion utility comparing column names, dtypes, index, and every cell value strictly.
+- `(df, before_snapshot)` — proves `apply_discounts` caused zero side effects on the caller's `df` (neither altered `price` nor leaked a `net_price` column).
+
+**`pd.testing.assert_frame_equal(first_call, second_call)`**
+- `(first_call, second_call)` — proves strict referential transparency / repeatability: calling `apply_discounts(df)` twice produces byte-for-byte identical outputs.
+
+#### 3. Result Assembly
+
+**`result = first_call`**
+- `result = first_call` — assigns the verified 4-column DataFrame (`order_id`, `price`, `discount_pct`, `net_price`) to `result`.
+
+#### Putting It Together
+Given `raw_orders` with `(1, 100.0, 0.10)`, `(2, 200.0, 0.25)`, and `(3, 50.0, 0.0)`, `before_snapshot` records the untouched 3-column fixture. Both `first_call` and `second_call` run `df.assign(...)` to produce new 4-column DataFrames with `net_price` values `90.0`, `150.0`, and `50.0` while leaving `df` equal to `before_snapshot`. Both `assert_frame_equal` checks pass, and `first_call` is assigned to `result`.
 """,
                 "expected_output": pd.DataFrame({
                     "order_id": [1, 2, 3],

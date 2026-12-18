@@ -26,7 +26,10 @@ def get_exercise():
                      {"label": "C", "text": "The GIL is released whenever I/O-bound operations are performed.", "is_correct": False},
                      {"label": "D", "text": "The GIL is a limitation that affects the performance of CPU-bound multi-threaded programs.", "is_correct": True},
                  ],
-                 "explanation": "The GIL is a mutex that allows only one thread to hold control of the Python interpreter. This drastically limits parallel execution for CPU-bound tasks. While option C is also technically true contextually, option D highlights the fundamental architectural limitation evaluated here."
+                 "explanation": r"""**Why D is correct:** CPython's Global Interpreter Lock allows only one thread to execute Python bytecode at a time, preventing CPU-bound multi-threaded programs from scaling across multiple cores.
+- **A — Wrong:** Because only one thread holds the GIL at a time for Python bytecode execution, multi-threaded pure-Python code cannot utilize multiple CPU cores in parallel.
+- **B — Wrong:** The GIL protects CPython's internal memory management (such as reference counts), not application-level compound operations, so user code still suffers race conditions without explicit locks.
+- **C — Wrong:** Releasing the GIL is not automatic for every I/O-bound operation—it occurs only when blocking C/OS calls explicitly release it via `Py_BEGIN_ALLOW_THREADS`, whereas D states the core architectural limitation of the GIL."""
              }
         ],
         "interview_stages": [
@@ -41,6 +44,27 @@ def get_exercise():
                 "solution_code": 'result = "The GIL is a limitation that affects the performance of CPU-bound multi-threaded programs."',
                 "expected_output": 'The GIL is a limitation that affects the performance of CPU-bound multi-threaded programs.',
                 "big_o_explanation": "N/A - Architectural limitation.",
+                "full_explanation": r"""#### 1. Stage Spec & Workload Breakdown
+- **Scenario:** Evaluate how CPython's Global Interpreter Lock (GIL) governs thread execution across multi-core hardware for CPU-bound vs. I/O-bound workloads.
+- **Workload Contrast:**
+  - **CPU-Bound:** Tight Python loops, pure-Python math, hashing, or JSON parsing where threads continuously execute Python bytecode.
+  - **I/O-Bound:** Network sockets, disk reads, or database queries where threads spend most of their wall-clock time blocked waiting on OS system calls.
+- **Architectural Scope:** Applies to standard CPython (prior to experimental free-threaded PEP 703 builds) where thread safety of reference counting relies on a single interpreter-wide mutex.
+
+#### 2. Core Mechanism
+1. **Single-Bytecode-At-A-Time Execution:** The GIL is a process-wide mutex inside CPython that protects internal interpreter structures—most notably `PyObject` reference counts (`ob_refcnt`)—from concurrent corruption without needing fine-grained locks on every object.
+2. **CPU-Bound Bottleneck:** Even on an 8-core machine, two threads running pure-Python computation cannot execute bytecode simultaneously. CPython switches the GIL between threads roughly every `sys.getswitchinterval()` (default 5 ms), adding lock contention and context-switch overhead that can make multi-threaded CPU-bound code *slower* than single-threaded code.
+3. **Why Application Race Conditions Still Exist:** The interpreter can switch the GIL between individual bytecode instructions (for example, between reading a variable, incrementing it, and storing it back in `counter += 1`). Therefore, the GIL does **not** eliminate user-level race conditions; shared mutable state still requires `threading.Lock`.
+4. **Explicit GIL Release in C/I/O Calls:** Blocking standard-library I/O calls and C extensions like NumPy can voluntarily release the GIL using CPython's `Py_BEGIN_ALLOW_THREADS` macro while waiting on the OS or running pure C loops, then reacquire it before touching Python objects—making `threading` effective for many I/O-bound tasks, though not guaranteed automatically for every I/O-bound wrapper or third-party C extension.
+
+#### 3. Option-by-Option Breakdown
+- **A — Wrong:** The GIL serializes Python bytecode execution onto one thread at a time, preventing pure-Python threads from utilizing multiple CPU cores in parallel.
+- **B — Wrong:** The GIL protects CPython's internal memory allocator and reference counts, not compound Python operations; multi-threaded Python programs still experience race conditions and require explicit synchronization locks.
+- **C — Wrong:** Saying the GIL is released "whenever" I/O-bound operations occur overstates the rule—GIL release is an explicit opt-in inside C/OS-level blocking calls (not guaranteed in pure-Python busy-waits or non-releasing C wrappers), and it misses the core architectural limitation tested by the question.
+- **D — Correct:** The GIL directly bottlenecks CPU-bound multi-threaded Python programs by forcing all threads to contend for a single interpreter lock rather than executing Python bytecode in parallel across cores.
+
+#### Putting It Together
+In CPython, use `threading` or `asyncio` for I/O-bound concurrency where blocking OS calls release the GIL, and use `multiprocessing` (separate OS processes, each with its own interpreter and GIL) or GIL-releasing native extensions (such as NumPy/Cython/Rust) to achieve true multi-core parallelism for CPU-bound workloads.""",
                 "follow_up_probes": ["What module would you use instead of threading to achieve true parallelism for CPU-bound tasks?"]
             }
         ]

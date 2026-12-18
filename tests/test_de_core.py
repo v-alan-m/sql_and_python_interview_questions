@@ -223,3 +223,84 @@ def test_fx_fallback_and_single_table_caption_render_cleanly():
     assert list(at_inc.warning) == []
     captions = [c.value for c in at_inc.caption]
     assert any("Table: `stg_orders` (also available as `df`)" in c for c in captions)
+
+
+def test_full_explanation_resolution_and_expander_placement():
+    """Verify _resolve_full_explanation across modes/archetypes and UI expander ordering on pilot exercise."""
+    import os
+    from streamlit.testing.v1 import AppTest
+    from ui_components import _resolve_full_explanation
+
+    # 1. Pure resolution logic across Python, SQL, flat, and unmigrated dicts
+    staged_dual = {
+        "solution_code": "result = df",
+        "solution_sql": "SELECT * FROM df",
+        "full_explanation": "PY_WALKTHROUGH",
+        "full_explanation_sql": "SQL_WALKTHROUGH",
+    }
+    assert _resolve_full_explanation({}, staged_dual, "Python") == "PY_WALKTHROUGH"
+    assert _resolve_full_explanation({}, staged_dual, "SQL") == "SQL_WALKTHROUGH"
+
+    flat_py = {"full_explanation": "FLAT_PY"}
+    assert _resolve_full_explanation(flat_py, None, "Python") == "FLAT_PY"
+    assert _resolve_full_explanation({}, {"solution_code": "result = 1"}, "Python") is None
+
+    # 2. Live Streamlit AppTest verification on pilot exercise (all 4 stages)
+    project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+    def _run_stage(key, category, stage):
+        app_code = (
+            f"import os, streamlit as st\n"
+            f"os.chdir({project_root!r})\n"
+            f"from core import ExerciseManager\n"
+            f"from ui_components import render_exercise\n"
+            f"em = ExerciseManager()\n"
+            f"st.session_state['stage_{key}'] = {stage}\n"
+            f"render_exercise(em.exercises[{key!r}], {key!r}, {category!r})\n"
+        )
+        return AppTest.from_string(app_code, default_timeout=15).run()
+
+    pilot_key = "de_python_and_sql_engineering > entry_de > tdd_refactor_pure_functions"
+    for stage_num in (1, 2, 3, 4):
+        at = _run_stage(pilot_key, "DE Python and SQL Engineering", stage_num)
+        assert list(at.exception) == []
+        assert list(at.warning) == []
+
+        labels = [exp.label for exp in at.expander]
+        ref_idx = labels.index("View Reference Solution")
+        assert labels[ref_idx + 1] == "View Full Explanation"
+
+        full_exp = at.expander[ref_idx + 1]
+        exp_markdown = "\n".join(m.value for m in full_exp.markdown)
+        assert "#### Putting It Together" in exp_markdown
+
+        # Companion MCQ popover should contain Track E explanation with A-D distractor bullets
+        info_texts = "\n".join(i.value for i in at.info)
+        assert "**Why B is correct:**" in info_texts
+        assert "— Wrong:**" in info_texts
+
+    # 3. Migrated flat exercise renders View Full Explanation right after View Reference Solution
+    at_flat = _run_stage("sorting_algorithms > entry_algos > bubble_sort", "Sorting Algorithms", 0)
+    assert list(at_flat.exception) == []
+    assert list(at_flat.warning) == []
+    flat_labels = [exp.label for exp in at_flat.expander]
+    flat_ref_idx = flat_labels.index("View Reference Solution")
+    assert flat_labels[flat_ref_idx + 1] == "View Full Explanation"
+    flat_exp_md = "\n".join(m.value for m in at_flat.expander[flat_ref_idx + 1].markdown)
+    assert "#### Putting It Together" in flat_exp_md
+
+    # 4. Unmigrated flat exercise cleanly omits View Full Explanation without errors
+    unmigrated_app = (
+        f"import os, streamlit as st\n"
+        f"os.chdir({project_root!r})\n"
+        f"from core import ExerciseManager\n"
+        f"from ui_components import render_exercise\n"
+        f"em = ExerciseManager()\n"
+        f"ex = dict(em.exercises['sorting_algorithms > entry_algos > bubble_sort'])\n"
+        f"ex.pop('full_explanation', None)\n"
+        f"render_exercise(ex, 'sorting_algorithms > entry_algos > bubble_sort', 'Sorting Algorithms')\n"
+    )
+    at_unmigrated = AppTest.from_string(unmigrated_app, default_timeout=15).run()
+    assert list(at_unmigrated.exception) == []
+    assert list(at_unmigrated.warning) == []
+    assert "View Full Explanation" not in [exp.label for exp in at_unmigrated.expander]

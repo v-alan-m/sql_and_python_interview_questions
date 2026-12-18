@@ -52,7 +52,10 @@ In this code, `int("Not a number")` throws a `ValueError`. The `__exit__` method
                      {"label": "C", "text": "Execution continues", "is_correct": False},
                      {"label": "D", "text": "A TypeError, because __exit__ does not return None.", "is_correct": False},
                  ],
-                 "explanation": "When an exception occurs inside a 'with' block, Python passes the exception details to the context manager's __exit__ method. If __exit__ returns True, Python gracefully suppresses the exception and execution resumes immediately after the 'with' block. Since int(\"Not a number\") raises a ValueError, our __exit__ method returns True, avoiding the crash and printing both statements."
+                 "explanation": r"""**Why B is correct:** `int("Not a number")` raises `ValueError`, triggering `SuppressError.__exit__`, which prints `"ValueError suppressed"` and returns `True` to suppress the exception so `print("Execution continues")` runs next.
+- **A — Wrong:** The `ValueError` traceback is swallowed rather than crashing the program because `__exit__` explicitly returns `True`.
+- **C — Wrong:** Omits `"ValueError suppressed"`, which is printed inside `__exit__` right before `return True`.
+- **D — Wrong:** Returning a boolean (`True`/`False`) from `__exit__` is the standard context-manager protocol—not a `TypeError`."""
              }
         ],
 
@@ -79,6 +82,61 @@ print("Execution continues")""",
                 "solution_code": 'result = "ValueError suppressed\\nExecution continues"',
                 "expected_output": 'ValueError suppressed\nExecution continues',
                 "big_o_explanation": "O(1) - Context manager setup and teardown are constant-time operations.",
+                "full_explanation": r"""#### 1. Custom Context Manager Class: `SuppressError`
+
+**`class SuppressError:`**
+- `class` — Python keyword defining a new user-defined type.
+- `SuppressError` — class name implementing the context management protocol via `__enter__` and `__exit__`; `:` opens the class body.
+
+**`def __enter__(self):`**
+- `def __enter__` — special dunder method invoked automatically when execution enters a `with` block.
+- `(self)` — receives the newly instantiated `SuppressError` object; `:` starts the method body.
+
+**`return self`**
+- `return self` — returns the context manager instance itself (which would be bound to `as var` if an `as` clause were used, though here it is ignored).
+
+**`def __exit__(self, exc_type, exc_value, traceback):`**
+- `def __exit__` — teardown dunder method guaranteed to run when leaving the `with` block, whether normally or due to an exception.
+- `self` — the `SuppressError` instance.
+- `exc_type` — exception class (e.g., `ValueError`) if an error occurred inside the `with` block, or `None` if the block succeeded cleanly.
+- `exc_value` — the raised exception instance (e.g., `ValueError("invalid literal for int() with base 10: 'Not a number'")`), or `None`.
+- `traceback` — traceback object capturing the call stack at the failure point, or `None`.
+
+**`if exc_type is ValueError:`**
+- `if` — conditional guard checking whether the raised exception matches the target type to suppress.
+- `exc_type is ValueError` — identity check comparing the exception class object against the built-in `ValueError` class; prevents accidentally swallowing unrelated exceptions like `TypeError` or `ZeroDivisionError`.
+
+**`print("ValueError suppressed")`**
+- `print(...)` — writes `"ValueError suppressed"` followed by a newline to stdout as a side effect inside the matching branch.
+
+**`return True`**
+- `return True` — truthy return value signaling to the `with` statement machinery that the exception has been handled and must be **suppressed** rather than re-raised.
+
+**`return False`**
+- `return False` — fallback path reached for any non-`ValueError` exception (or when `exc_type is None`); returning a falsy value instructs Python to propagate any active exception normally.
+
+#### 2. Context Block Execution & Post-Block Continuation
+
+**`with SuppressError():`**
+- `with` — opens a context-managed block; first instantiates `SuppressError()` and immediately calls its `__enter__()` method.
+- `:` — introduces the managed block body.
+
+**`int("Not a number")`**
+- `int(...)` — built-in integer constructor called with non-numeric string `"Not a number"`, immediately raising a `ValueError` and aborting the rest of the `with` suite to invoke `__exit__(ValueError, exc_value, traceback)`.
+
+**`print("Execution continues")`**
+- `print(...)` — statement immediately following the `with` block; executes normally because `__exit__` returned `True` and cleared the active `ValueError`.
+
+#### Option-by-Option Breakdown
+
+- **A — Wrong:** A `ValueError` traceback would only crash the script if `__exit__` returned `False` (or `None`); returning `True` explicitly suppresses propagation.
+- **B — Correct:** Captures both printed lines in exact runtime order: `"ValueError suppressed"` emitted inside `__exit__`, followed by `"Execution continues"` after the `with` block exits cleanly.
+- **C — Wrong:** Misses the `"ValueError suppressed"` output produced by `print("ValueError suppressed")` inside `__exit__` before returning `True`.
+- **D — Wrong:** Python's context manager protocol expects `__exit__` to return a truthy or falsy value (commonly `bool` or `None`) to control suppression; returning `True`/`False` never raises `TypeError`.
+
+#### Putting It Together
+
+`with SuppressError():` constructs a `SuppressError` instance and runs `__enter__()`. Inside the block, `int("Not a number")` raises `ValueError`. Python intercepts the exception before it leaves the `with` block and calls `__exit__(ValueError, err, tb)`. Because `exc_type is ValueError` evaluates to `True`, `__exit__` prints `"ValueError suppressed"` and returns `True`. Python suppresses the exception and resumes on the next line after the `with` block, printing `"Execution continues"`.""",
                 "follow_up_probes": ["What happens if `int()` did not raise an exception? What would `exc_type` evaluate to?", "How does `contextlib.suppress` work under the hood?"]
             }
         ]

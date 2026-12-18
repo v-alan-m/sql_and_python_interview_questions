@@ -34,7 +34,10 @@ This model allows a single Python thread to handle tens of thousands of concurre
                      {"label": "C", "text": """The function yields control back to the event loop, suspending its state and allowing the event loop to run other scheduled coroutines while waiting for the I/O to finish.""", "is_correct": True},
                      {"label": "D", "text": """The function triggers an immediate interrupt signal at the OS level to force I/O prioritization.""", "is_correct": False},
                  ],
-                 "explanation": """asyncio uses cooperative multitasking within a single thread. The await keyword acts similarly to a yield point. It pauses the coroutine, preserves its execution state, and hands control back to the event loop. This enables the single thread to remain active, executing other tasks while waiting for non-blocking I/O operations to complete."""
+                 "explanation": r"""**Why C is correct:** `asyncio` relies on single-threaded cooperative multitasking, so `await` suspends the current coroutine, saves its execution frame, and yields control to the event loop to run other ready tasks while non-blocking I/O completes.
+- **A — Wrong:** Blocking the OS thread describes synchronous I/O (such as `requests.get()`), defeating `asyncio`'s non-blocking event-loop concurrency.
+- **B — Wrong:** `await` does not spawn OS threads or bypass the GIL; coroutines multiplex on a single event-loop thread unless explicitly offloaded via `asyncio.to_thread()`.
+- **D — Wrong:** `await` registers non-blocking socket/I/O readiness with OS selectors (`epoll`/`kqueue`/`IOCP`) rather than sending an OS interrupt signal to prioritize I/O."""
              }
         ],
 
@@ -49,6 +52,25 @@ This model allows a single Python thread to handle tens of thousands of concurre
                 "solution_code": """result = "The function yields control back to the event loop, suspending its state and allowing the event loop to run other scheduled coroutines while waiting for the I/O to finish." """,
                 "expected_output": "The function yields control back to the event loop, suspending its state and allowing the event loop to run other scheduled coroutines while waiting for the I/O to finish.",
                 "big_o_explanation": "O(1) Context Switch Time. Switching between coroutines is vastly cheaper than switching OS-level threads.",
+                "full_explanation": r"""#### 1. Stage Spec & Workload Breakdown
+- **Scenario:** An asynchronous Python backend script handles multiple concurrent API requests using `asyncio` on a single OS thread.
+- **Trigger Expression:** The interpreter reaches an `await` expression inside a coroutine, such as `await fetch_data()`, which initiates an I/O-bound network call.
+- **Architectural Constraint:** Network API calls spend almost all wall-clock time waiting on remote sockets rather than consuming local CPU cycles. The runtime must keep the single Python thread productive instead of idling while waiting for packets.
+
+#### 2. Core Mechanism
+- **Cooperative Multitasking vs. Preemption:** OS threads rely on *preemptive* scheduling where the kernel interrupts threads unpredictably and pays OS context-switch overhead. `asyncio` uses *cooperative* multitasking on one OS thread: a coroutine runs uninterrupted until it explicitly hits an `await` suspension point.
+- **Coroutine Frame Suspension:** When Python evaluates `await fetch_data()`, the awaitable registers a non-blocking socket/file descriptor with the event loop's OS I/O multiplexer (`epoll` on Linux, `kqueue` on macOS, `IOCP` on Windows) and returns control to the loop. The paused coroutine's local variables and instruction pointer remain intact in its heap-allocated coroutine frame.
+- **Event Loop Scheduling:** With control returned, the event loop immediately pops the next ready coroutine from its ready queue and executes it on the same thread—requiring zero thread creation and O(1) user-space switching.
+- **Completion & Resumption:** Once the OS multiplexer signals that `fetch_data()`'s socket has data ready to read, the event loop marks the waiting coroutine's `Future`/`Task` as done and re-queues the coroutine to resume right after the `await` expression with the returned result.
+
+#### 3. Option-by-Option Breakdown
+- **A (Current thread blocked until I/O finishes) — Wrong:** Describes blocking synchronous I/O; freezing the event-loop thread would stall every other concurrent API request queued on that loop.
+- **B (New thread spawned per I/O request to bypass the GIL) — Wrong:** `asyncio` executes coroutines on a single thread without spawning worker threads on `await`; thread pools are only used if you explicitly call `asyncio.to_thread()` or `loop.run_in_executor()`.
+- **C (Yields control to the event loop, suspending state so other coroutines run) — Correct:** Accurately captures `await` as a cooperative yield point that preserves coroutine frame state and multiplexes non-blocking I/O on the event loop.
+- **D (Triggers an immediate OS interrupt signal for I/O prioritization) — Wrong:** User-space coroutines cannot issue hardware/OS prioritization interrupts; `asyncio` passively awaits readiness notifications from standard OS event selectors.
+
+#### Putting It Together
+In an `asyncio` API client, calling `await fetch_data()` does not spin up a thread or freeze the process. Instead, it hands control back to the single-threaded event loop, which schedules other ready coroutines while the OS monitors the open sockets in the background. Use `asyncio` for high-concurrency I/O-bound workloads (thousands of simultaneous HTTP/DB calls), keep blocking CPU work off the loop, and reach for multiprocessing when you actually need parallel CPU execution across cores.""",
                 "follow_up_probes": ["What happens if you run a heavy CPU-bound calculation (like computing primes) inside an async function?", "How do you safely mix synchronous legacy code with asyncio?"]
             }
         ]

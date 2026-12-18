@@ -53,7 +53,8 @@ For each parsed Anki card, write a `.py` file into the appropriate directory.
 Both `python_system` and `python_coding` exercises under `python_core` share the exact same structure, as they both utilize the Interactive MCQ visualizer on the frontend:
 
 - Generate standard metadata.
-- Ensure the `mcq_questions` are fully populated from the Anki **front** value.
+- Ensure the `mcq_questions` are fully populated from the Anki **front** value, with every `mcq["explanation"]` following Track E (`**Why <X> is correct:** ...` plus concise A–D wrong-option explanations) in `system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md`.
+- **Full Explanation Walkthrough (Mandatory):** Populate `"full_explanation"` inside `interview_stages[0]` strictly following `system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md` — use **Track C** (token-by-token walkthrough of the `data` code snippet + option-by-option breakdown + `#### Putting It Together`) whenever `data` contains a code snippet, or **Track D** (concept mechanism + option-by-option breakdown + `#### Putting It Together`) for pure conceptual cards where `data` is `None`.
 - **Interview Stages**: For BOTH `python_coding` and `python_system`, you must generate a **single interview stage** (1 stage only). The stage should act as a proof of concept to accompany the MCQ questions, as the Anki imported data only contains information for one stage. Ensure `expected_output` for the stage exactly matches what the `solution_code` outputs to the `result` variable. Provide Sample Data (`data`) as a `pandas.DataFrame`, or set it to `None` if the exercise scenario does not require external data.
 
 ### Task 4: Content Generation & Token Limits (High-Reasoning Optimization)
@@ -107,7 +108,7 @@ def get_exercise():
                      {"label": "C", "text": "Wrong", "is_correct": False},
                      {"label": "D", "text": "Wrong", "is_correct": False},
                  ],
-                 "explanation": "Why B is correct"
+                 "explanation": "**Why B is correct:** ...\\n- **A — Wrong:** ...\\n- **C — Wrong:** ...\\n- **D — Wrong:** ..."  # Follow Track E in system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md
              }
         ],
 
@@ -123,6 +124,9 @@ def get_exercise():
                 "hide_data": False,
                 "evaluation_criteria": ["Lead Engineer Concept 1", "Deep understanding of X"],
                 "solution_code": 'result = "python-is-fun!"',
+                "full_explanation": r"""\
+#### 1. ... (Follow Track C for code-snippet `data` or Track D for conceptual cards in `system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md`)
+""",
                 "expected_output": 'python-is-fun!',
                 "big_o_explanation": "O(1) - [Specific reasoning]",
                 "follow_up_probes": ["Advanced question 1?", "Advanced question 2?"]

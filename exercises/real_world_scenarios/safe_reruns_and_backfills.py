@@ -125,8 +125,10 @@ ORDER BY run_date, order_id;
                     {"label": "D", "text": "Appends automatically delete prior partitions", "is_correct": False},
                 ],
                 "explanation": (
-                    "Without partition overwrite, staging-table swap, or `MERGE`, a retry after a partial or late failure "
-                    "appends a second copy of the same records, silently inflating downstream metrics."
+                    "**Why B is correct:** Without partition overwrite, staging-table swap, or `MERGE`, a retry after a partial or downstream failure appends a second copy of the same records and silently inflates target metrics.\n"
+                    "- **A — Wrong:** Append-only `INSERT` statements support all standard table column types, including numeric columns.\n"
+                    "- **C — Wrong:** Airflow supports configurable retries on SQL operators via task and DAG `retries` settings rather than blocking them.\n"
+                    "- **D — Wrong:** Standard append-only `INSERT` statements never delete prior partitions; they only add new rows."
                 ),
             },
             {
@@ -139,8 +141,10 @@ ORDER BY run_date, order_id;
                     {"label": "D", "text": "It removes the need for a primary key", "is_correct": False},
                 ],
                 "explanation": (
-                    "True idempotency requires determinism. If two events have equal `updated_at`, an arbitrary tie-break "
-                    "can flip results across retries or distributed shuffles. Adding a monotonic `ingestion_seq` or Kafka offset guarantees identical winners."
+                    "**Why B is correct:** Idempotency requires deterministic ordering, so adding a monotonic tie-breaker like `ingestion_seq` or a Kafka offset ensures two events with the same `updated_at` always resolve to the exact same winning row across retries and shuffles.\n"
+                    "- **A — Wrong:** SQL `ROW_NUMBER()` compiles cleanly with a single `ORDER BY` column, but ties are broken arbitrarily at runtime.\n"
+                    "- **C — Wrong:** Adding a tie-breaker column adds metadata per row rather than reducing storage size by 50%.\n"
+                    "- **D — Wrong:** Upserts still require a business or primary key (`PARTITION BY order_id`) to identify which entity's versions are being deduplicated."
                 ),
             },
             {
@@ -153,8 +157,10 @@ ORDER BY run_date, order_id;
                     {"label": "D", "text": "Using a deterministic hash of business keys for surrogate keys", "is_correct": False},
                 ],
                 "explanation": (
-                    "Relying on wall-clock `CURRENT_DATE()` or non-deterministic `UUID()` means re-running Tuesday's job on Friday "
-                    "reads Friday's data and mints new keys. Always parameterize logical dates and derive keys deterministically."
+                    "**Why B is correct:** Relying on wall-clock `CURRENT_DATE()` or non-deterministic random `UUID()` generation means re-running Tuesday's job on Friday pulls Friday's data and mints new keys, breaking idempotency and reproducibility.\n"
+                    "- **A — Wrong:** Parameterizing explicit `logical_date` or `[start_date, end_date]` windows is the core best practice that enables safe, repeatable backfills.\n"
+                    "- **C — Wrong:** Staging data, running data-quality checks, and atomically swapping partitions (Write-Audit-Publish) guarantees safe, atomic backfills.\n"
+                    "- **D — Wrong:** Computing surrogate keys from a deterministic hash of business keys yields identical keys on every re-run."
                 ),
             },
         ],
@@ -196,6 +202,63 @@ UNION ALL
 SELECT order_id, run_date, amount
 FROM incoming_batch
 ORDER BY run_date, order_id;
+""",
+                "full_explanation": r"""
+#### 1. Identify Partitions Being Replaced
+
+**`rerun_dates = incoming_batch["run_date"].unique()`**
+- `incoming_batch["run_date"]` — selects the logical partition date column from the incoming re-run batch.
+- `.unique()` — extracts the distinct partition values present in `incoming_batch` (here `["2024-03-02"]`) into a NumPy array bound to `rerun_dates`.
+
+#### 2. Preserve Untouched Target Partitions
+
+**`preserved = target_orders[~target_orders["run_date"].isin(rerun_dates)]`**
+- `target_orders["run_date"].isin(rerun_dates)` — returns a boolean mask marking every existing target row whose `run_date` falls in the partitions being overwritten.
+- `~` — bitwise logical NOT inverting the mask so rows in `rerun_dates` become `False` (dropped) and all untouched partitions (`2024-03-01`, `2024-03-03`) become `True` (kept).
+- `target_orders[...]` — filters `target_orders` to only those unaffected partitions and assigns them to `preserved`, ensuring stale records from the replaced day (such as removed order `3`) do not linger.
+
+#### 3. Concatenate Replacement Partition & Sort Deterministically
+
+**`result = ( pd.concat([preserved, incoming_batch], ignore_index=True) .sort_values(["run_date", "order_id"]) .reset_index(drop=True) )`**
+- `(` ... `)` — wraps the multi-line method chain so Python evaluates it as one fluent expression assigned to `result`.
+- `pd.concat([preserved, incoming_batch], ignore_index=True)` — vertically stacks the untouched historical rows and the fresh replacement partition rows; `ignore_index=True` discards duplicate source row indices and builds a clean range index.
+- `.sort_values(["run_date", "order_id"])` — orders rows chronologically by `run_date`, then by `order_id` ascending for deterministic output.
+- `.reset_index(drop=True)` — re-indexes the sorted rows from `0..N-1` (`drop=True` prevents inserting the old index as a column).
+
+#### Putting It Together
+`incoming_batch` contains two rows for `2024-03-02` (updated order `2` at `25.0` and new order `5` at `40.0`), so `rerun_dates` is `["2024-03-02"]`. Filtering `target_orders` with `~isin(rerun_dates)` drops old orders `2` (`20.0`) and `3` (`30.0`) from `2024-03-02` while preserving order `1` (`2024-03-01`, `50.0`) and order `4` (`2024-03-03`, `80.0`). Concatenating `preserved` with `incoming_batch` and sorting by `["run_date", "order_id"]` yields 4 rows (`1, 2, 5, 4`) — and re-running the exact same code a second time produces the identical table with zero duplicates.
+""",
+                "full_explanation_sql": r"""
+#### 1. Branch 1: Preserve Untouched Partitions (`target_orders`)
+
+**`SELECT order_id, run_date, amount`**
+- `SELECT order_id, run_date, amount` — explicitly lists columns in canonical order so both sides of `UNION ALL` share identical column positions and types.
+
+**`FROM target_orders`**
+- `FROM target_orders` — reads the existing target snapshot containing historical partitions.
+
+**`WHERE run_date NOT IN (SELECT DISTINCT run_date FROM incoming_batch)`**
+- `SELECT DISTINCT run_date FROM incoming_batch` — subquery returning every logical date partition touched by the incoming re-run batch (`'2024-03-02'`).
+- `WHERE run_date NOT IN (...)` — excludes all existing target rows belonging to any re-run partition, cleanly deleting both superseded rows (old order `2`) and removed rows (stale order `3`) while keeping untouched days (`'2024-03-01'`, `'2024-03-03'`). (Assumes `run_date` is non-null, as partition keys enforce; if nullable, `NOT EXISTS` avoids three-valued `NULL` pitfalls.)
+
+#### 2. Branch 2: Append Replacement Partition (`UNION ALL`)
+
+**`UNION ALL`**
+- `UNION ALL` — stacks the preserved target rows and the incoming replacement rows without running an expensive global deduplication sort/hash, since the `NOT IN` filter guarantees the two branches cover disjoint `run_date` partitions.
+
+**`SELECT order_id, run_date, amount`**
+- `SELECT order_id, run_date, amount` — projects the exact same three columns in matching order from the incoming batch.
+
+**`FROM incoming_batch`**
+- `FROM incoming_batch` — supplies the complete, corrected rows for the overwritten partition(s).
+
+#### 3. Final Ordering (`ORDER BY`)
+
+**`ORDER BY run_date, order_id;`**
+- `ORDER BY run_date, order_id;` — applies to the entire `UNION ALL` output, sorting rows ascending by partition date and order ID; `;` ends the query.
+
+#### Putting It Together
+The target grain starts at 4 rows across three dates (`2024-03-01`: order `1`; `2024-03-02`: orders `2, 3`; `2024-03-03`: order `4`). Branch 1 removes the entire `2024-03-02` partition, leaving 2 untouched rows (`1` and `4`). Branch 2 contributes the 2 replacement rows for `2024-03-02` (corrected order `2` at `25.0` and new order `5` at `40.0`). `UNION ALL` combines them into 4 rows, and `ORDER BY run_date, order_id` outputs `[1, 2, 5, 4]` identically on every retry.
 """,
                 "expected_output": pd.DataFrame({
                     "order_id": [1, 2, 5, 4],
@@ -261,6 +324,85 @@ SELECT order_id, status, amount, updated_at, ingestion_seq
 FROM ranked
 WHERE rn = 1
 ORDER BY order_id;
+""",
+                "full_explanation": r"""
+#### 1. Combine Existing Target & Incoming Replay Batch
+
+**`combined = pd.concat([target_orders, incoming_batch], ignore_index=True)`**
+- `pd.concat([target_orders, incoming_batch], ignore_index=True)` — stacks all current rows from `target_orders` and all replayed/new rows from `incoming_batch` into a single DataFrame so both old and new versions of every `order_id` compete under the exact same ordering rule.
+- `ignore_index=True` — creates a continuous `0..(N+M-1)` index instead of preserving overlapping indices from the two tables.
+- `combined =` — binds the unified candidate set.
+
+#### 2. Deterministic Sort, Deduplication & Final Ordering
+
+**`result = (`**
+- `result = (` — starts a parenthesized fluent method chain assigning the merged snapshot to `result`.
+
+**`combined.sort_values(["order_id", "updated_at", "ingestion_seq"])`**
+- `.sort_values(["order_id", "updated_at", "ingestion_seq"])` — sorts rows ascending by `order_id`, then chronologically by ISO timestamp string `updated_at`, then by monotonic integer tie-breaker `ingestion_seq` so the newest, highest-sequence event for each order always lands last.
+
+**`.drop_duplicates(subset=["order_id"], keep="last")`**
+- `.drop_duplicates(...)` — collapses multiple versions of the same entity down to one row.
+- `subset=["order_id"]` — defines uniqueness strictly on the business primary key `order_id`.
+- `keep="last"` — retains the final row per `order_id` from the ascending sort above (the maximum `(updated_at, ingestion_seq)` pair), rejecting out-of-order stale events and resolving identical timestamps deterministically.
+
+**`.sort_values("order_id")`**
+- `.sort_values("order_id")` — guarantees final output rows are ordered ascending by `order_id`.
+
+**`.reset_index(drop=True) )`**
+- `.reset_index(drop=True)` — replaces the sparse post-dedup row labels with a clean `0..U-1` index; `)` closes the parenthesized assignment.
+
+#### Putting It Together
+`combined` merges 3 `target_orders` rows with 4 `incoming_batch` rows into 7 candidate rows. Sorting by `["order_id", "updated_at", "ingestion_seq"]` and applying `keep="last"` resolves each entity: for `order_id=10`, existing `12:00:00` (`shipped`, `seq=2`) outranks stale incoming `10:00:00` (`placed`, `seq=1`), preventing status regression; for `order_id=20`, two `11:00:00` updates tie on timestamp and `ingestion_seq=3` (`shipped`, `55.0`) deterministically beats `seq=2` (`confirmed`, `50.0`) and stored `09:00:00`; untouched `order_id=30` survives; and new `order_id=40` (`120.0`) is inserted. Re-indexing produces the 4-row `result`.
+""",
+                "full_explanation_sql": r"""
+#### 1. CTE: `combined` (Union Existing & Incoming Candidates)
+
+**`WITH combined AS (`**
+- `WITH combined AS (` — opens the first CTE to bring existing target state and incoming batch events into one unified stream.
+
+**`SELECT order_id, status, amount, updated_at, ingestion_seq FROM target_orders`**
+- `SELECT ... FROM target_orders` — explicitly projects the 5 schema columns from the current target snapshot so column alignment is guaranteed.
+
+**`UNION ALL`**
+- `UNION ALL` — appends incoming rows directly without an early deduplication pass, preserving every candidate version so the window ranking chooses the true winner.
+
+**`SELECT order_id, status, amount, updated_at, ingestion_seq FROM incoming_batch ),`**
+- `SELECT ... FROM incoming_batch` — projects the matching 5 columns from the incoming batch; `),` closes `combined` and starts the next CTE.
+
+#### 2. CTE: `ranked` (Deterministic Per-Order Window Ranking)
+
+**`ranked AS (`**
+- `ranked AS (` — declares the second CTE, assigning a unique rank to every candidate row per `order_id`.
+
+**`SELECT *,`**
+- `SELECT *,` — retains all 5 order columns from `combined` alongside the computed rank.
+
+**`ROW_NUMBER() OVER ( PARTITION BY order_id ORDER BY updated_at DESC, ingestion_seq DESC ) AS rn`**
+- `ROW_NUMBER()` — assigns distinct integers `1, 2, 3, ...` within each order partition (unlike `RANK()`/`DENSE_RANK()`, it always selects exactly one `rn = 1` row).
+- `OVER (...)` — defines the window specification without collapsing rows.
+- `PARTITION BY order_id` — groups all target and incoming versions of the same order into one independent window.
+- `ORDER BY updated_at DESC, ingestion_seq DESC` — places the newest `updated_at` first (`DESC`), and breaks same-timestamp ties deterministically using the highest monotonic `ingestion_seq` (`DESC`); `AS rn` names the rank column.
+
+**`FROM combined )`**
+- `FROM combined` — ranks rows from the unified candidate set; `)` closes `ranked`.
+
+#### 3. Final Winner Selection & Ordering
+
+**`SELECT order_id, status, amount, updated_at, ingestion_seq`**
+- `SELECT order_id, status, amount, updated_at, ingestion_seq` — projects only the 5 target table columns, excluding the helper rank column `rn`.
+
+**`FROM ranked`**
+- `FROM ranked` — reads the ranked candidate rows.
+
+**`WHERE rn = 1`**
+- `WHERE rn = 1` — keeps strictly the single winning (latest) version for each `order_id`, filtering out stale replays and superseded updates.
+
+**`ORDER BY order_id;`**
+- `ORDER BY order_id;` — outputs the merged target snapshot sorted ascending by `order_id`; `;` ends the query.
+
+#### Putting It Together
+The grain moves from 3 `target_orders` rows + 4 `incoming_batch` rows to 7 rows in `combined`. `ranked` keeps all 7 rows while assigning `rn = 1` to the newest `(updated_at DESC, ingestion_seq DESC)` row per `order_id`: existing `12:00:00` wins for `order_id=10` (beating stale `10:00:00`), `11:00:00` with `ingestion_seq=3` (`shipped`, `55.0`) wins the timestamp tie for `order_id=20`, untouched `order_id=30` gets `rn = 1`, and new `order_id=40` gets `rn = 1`. Filtering `WHERE rn = 1` collapses the grain back to 1 row per `order_id` (4 rows) ordered by `order_id`.
 """,
                 "expected_output": pd.DataFrame({
                     "order_id": [10, 20, 30, 40],
@@ -352,6 +494,100 @@ SELECT order_id, order_date, amount FROM preserved
 UNION ALL
 SELECT order_id, order_date, amount FROM active_backfill
 ORDER BY order_date, order_id;
+""",
+                "full_explanation": r"""
+#### 1. Preserve Target Rows Strictly Outside the Backfill Window
+
+**`preserved = target_orders[ (target_orders["order_date"] < "2024-03-01") | (target_orders["order_date"] > "2024-03-03") ]`**
+- `target_orders["order_date"] < "2024-03-01"` — boolean Series selecting historical rows strictly before the 3-day backfill window (ISO `"YYYY-MM-DD"` strings compare identically to dates).
+- `|` — element-wise logical OR combining both outside-window conditions (parentheses around each inequality are required due to operator precedence).
+- `target_orders["order_date"] > "2024-03-03"` — boolean Series selecting rows strictly after the backfill window.
+- `target_orders[...]` — drops every existing row inside `["2024-03-01", "2024-03-03"]` (including stale `order_id=4` that no longer exists in source) and stores the untouched boundary slices in `preserved`.
+
+#### 2. Deduplicate Backfill Events Before Applying Tombstones
+
+**`latest_backfill = ( backfill_events.sort_values(["order_id", "event_seq"]) .drop_duplicates(subset=["order_id"], keep="last") )`**
+- `backfill_events.sort_values(["order_id", "event_seq"])` — sorts CDC replay events ascending by `order_id`, then by monotonic version counter `event_seq` so each order's latest state lands last.
+- `.drop_duplicates(subset=["order_id"], keep="last")` — keeps only the single highest-`event_seq` event per `order_id` in `latest_backfill`. Critically, deduplication runs **before** tombstone filtering so an earlier non-deleted version can never resurrect a subsequently deleted order!
+
+#### 3. Drop Tombstones & Align Output Schema
+
+**`active_backfill = latest_backfill[~latest_backfill["is_deleted"]][ ["order_id", "order_date", "amount"] ]`**
+- `~latest_backfill["is_deleted"]` — negates the boolean tombstone column so rows whose latest state has `is_deleted == True` (hard-deleted `order_id=3`) are excluded while active rows (`is_deleted == False`) pass through.
+- `[["order_id", "order_date", "amount"]]` — projects strictly to the three target-table columns, dropping CDC metadata columns (`event_seq`, `is_deleted`) before concatenation; assigned to `active_backfill`.
+
+#### 4. Atomic Window Rebuild & Deterministic Ordering
+
+**`result = ( pd.concat([preserved, active_backfill], ignore_index=True) .sort_values(["order_date", "order_id"]) .reset_index(drop=True) )`**
+- `pd.concat([preserved, active_backfill], ignore_index=True)` — combines the untouched outside-window rows with the newly rebuilt active backfill rows into a single snapshot with a clean index.
+- `.sort_values(["order_date", "order_id"])` — orders the rebuilt table chronologically by `order_date`, then by `order_id` ascending.
+- `.reset_index(drop=True)` — resets row labels to `0..K-1` (`drop=True` omits the old index) and assigns the final DataFrame to `result`.
+
+#### Putting It Together
+From the 5 `target_orders` rows (`2024-02-28` through `2024-03-04`), `preserved` retains `order_id=1` (`2024-02-28`, `10.0`) and `order_id=5` (`2024-03-04`, `50.0`), discarding old orders `2, 3, 4` inside the backfill window. In `backfill_events`, deduplicating by `event_seq` first collapses `order_id=2` (`seq=1` at `20.0`, `seq=2` at `22.0`) to `22.0`, keeps `order_id=3`'s tombstone (`is_deleted=True`), and keeps recovered `order_id=6` (`2024-03-03`, `60.0`). Applying `~is_deleted` removes `order_id=3`, leaving `2` and `6` in `active_backfill`. Concatenating with `preserved` and sorting yields the 4-row rebuilt snapshot (`1, 2, 6, 5`).
+""",
+                "full_explanation_sql": r"""
+#### 1. CTE: `preserved` (Rows Strictly Outside Backfill Window)
+
+**`WITH preserved AS (`**
+- `WITH preserved AS (` — opens the first CTE isolating all target partitions unaffected by the 3-day backfill.
+
+**`SELECT order_id, order_date, amount`**
+- `SELECT order_id, order_date, amount` — projects the canonical 3-column target schema.
+
+**`FROM target_orders`**
+- `FROM target_orders` — reads the existing target snapshot.
+
+**`WHERE order_date < '2024-03-01' OR order_date > '2024-03-03' ),`**
+- `WHERE order_date < '2024-03-01' OR order_date > '2024-03-03'` — retains only dates strictly outside the inclusive window `['2024-03-01', '2024-03-03']`, wiping out every old row in the backfill range (including stale `order_id=4` that disappeared from source); `),` closes `preserved`.
+
+#### 2. CTE: `latest_backfill` (Rank CDC Events per Order)
+
+**`latest_backfill AS (`**
+- `latest_backfill AS (` — declares the second CTE, ranking all replayed CDC events per `order_id` **before** checking `is_deleted`.
+
+**`SELECT order_id, order_date, amount, is_deleted,`**
+- `SELECT order_id, order_date, amount, is_deleted,` — carries forward the target fields plus the `is_deleted` tombstone flag for post-dedup filtering.
+
+**`ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY event_seq DESC) AS rn`**
+- `ROW_NUMBER() OVER (...)` — numbers every CDC version per order without collapsing rows yet.
+- `PARTITION BY order_id` — evaluates each order's event history independently.
+- `ORDER BY event_seq DESC` — places the highest monotonic `event_seq` at `rn = 1` (even when that latest event is a delete tombstone!); `AS rn` aliases the rank.
+
+**`FROM backfill_events ),`**
+- `FROM backfill_events` — reads the replayed CDC stream for the backfill window; `),` closes `latest_backfill`.
+
+#### 3. CTE: `active_backfill` (Keep Latest Non-Deleted State)
+
+**`active_backfill AS (`**
+- `active_backfill AS (` — declares the third CTE producing the clean replacement rows for the backfill window.
+
+**`SELECT order_id, order_date, amount`**
+- `SELECT order_id, order_date, amount` — projects the exact 3 columns matching `preserved`, dropping `is_deleted` and `rn`.
+
+**`FROM latest_backfill`**
+- `FROM latest_backfill` — reads the ranked CDC versions.
+
+**`WHERE rn = 1 AND is_deleted = FALSE )`**
+- `WHERE rn = 1` — selects only the single newest version per `order_id`.
+- `AND is_deleted = FALSE` — discards orders whose latest state is a delete tombstone (`order_id=3`). Applying `is_deleted = FALSE` *after* `ROW_NUMBER()` prevents an older non-deleted version from ever being promoted to `rn = 1` and resurrecting a deleted order; `)` closes `active_backfill`.
+
+#### 4. Atomic Union & Final Ordering
+
+**`SELECT order_id, order_date, amount FROM preserved`**
+- `SELECT order_id, order_date, amount FROM preserved` — supplies the untouched rows before `2024-03-01` and after `2024-03-03`.
+
+**`UNION ALL`**
+- `UNION ALL` — stacks the preserved slice and the rebuilt backfill slice with zero dedup overhead because their date ranges are strictly disjoint.
+
+**`SELECT order_id, order_date, amount FROM active_backfill`**
+- `SELECT order_id, order_date, amount FROM active_backfill` — supplies the deduplicated, non-deleted replacement rows for `2024-03-01`..`2024-03-03`.
+
+**`ORDER BY order_date, order_id;`**
+- `ORDER BY order_date, order_id;` — sorts the combined result chronologically by date and ascending by order ID; `;` terminates the query.
+
+#### Putting It Together
+`target_orders` starts with 5 rows (`2024-02-28`..`2024-03-04`); `preserved` filters that down to 2 untouched rows (`order_id=1` on `02-28` and `order_id=5` on `03-04`), dropping old `2, 3, 4`. `latest_backfill` ranks all 4 `backfill_events` rows per `order_id` (`order_id=2` `seq=2` gets `rn=1` at `22.0`, `order_id=3` `is_deleted=TRUE` gets `rn=1`, `order_id=6` gets `rn=1`). `active_backfill` applies `rn = 1 AND is_deleted = FALSE` to produce 2 surviving backfill rows (`order_id=2` and `order_id=6`). `UNION ALL` + `ORDER BY order_date, order_id` outputs the final 4-row table (`1, 2, 6, 5`).
 """,
                 "expected_output": pd.DataFrame({
                     "order_id": [1, 2, 6, 5],

@@ -1,16 +1,16 @@
-# Graph Report - sql_and_python_interview_questions  (2026-12-16)
+# Graph Report - sql_and_python_interview_questions  (2026-12-17)
 
 ## Corpus Check
-- 129 files · ~134,856 words
+- 131 files · ~288,384 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 440 nodes · 399 edges · 118 communities (117 shown, 1 thin omitted)
+- 466 nodes · 427 edges · 119 communities (118 shown, 1 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `eb0aecb8`
+- Built from commit: `16bc6b21`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -30,6 +30,7 @@
 - Scenario 3: Platform Engagement — Gaps & Islands
 - Core Tasks
 - Unique Elemments Created
+- Content Tracks (Pick the Matching Track per Exercise/Stage)
 
 ## God Nodes (most connected - your core abstractions)
 1. `ExerciseManager` - 20 edges
@@ -46,23 +47,23 @@
 ## Surprising Connections (you probably didn't know these)
 - `QuizApp` --uses--> `ExerciseManager`  [INFERRED]
   quiz.py → core.py
+- `build_quiz_sections()` --references--> `ExerciseManager`  [EXTRACTED]
+  quiz.py → core.py
+- `_build_sub_topic_metadata()` --references--> `ExerciseManager`  [EXTRACTED]
+  quiz.py → core.py
+- `_make_manager()` --calls--> `ExerciseManager`  [EXTRACTED]
+  tests/test_quiz.py → core.py
 - `test_centralized_button_variants_and_tactile_spring_css()` --calls--> `get_custom_css()`  [EXTRACTED]
-  tests/test_quiz.py → styles.py
-- `test_expander_header_font_size_uses_proportional_rem_scale()` --calls--> `get_custom_css()`  [EXTRACTED]
-  tests/test_quiz.py → styles.py
-- `test_native_theme_config_scales_widgets_to_45px_without_css_override()` --calls--> `get_custom_css()`  [EXTRACTED]
-  tests/test_quiz.py → styles.py
-- `test_selectable_tick_row_css_is_centralized_in_styles()` --calls--> `get_custom_css()`  [EXTRACTED]
   tests/test_quiz.py → styles.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (118 total, 1 thin omitted)
+## Communities (119 total, 1 thin omitted)
 
 ### Community 0 - "test_quiz.py"
-Cohesion: 0.16
-Nodes (14): build_button_variant_css(), build_ui_scale_css(), ButtonVariant, get_custom_css(), inject_custom_css(), Generate root html font-size CSS for Auto (dppx) or manual proportional rem scal, Generate centralized CSS for all registered button color variants., UiScaleSpec (+6 more)
+Cohesion: 0.22
+Nodes (3): ExerciseManager, Return a deterministic metadata catalog of all loaded exercises., Filter exercises using structured metadata (tags, levels, modes) plus full-text
 
 ### Community 1 - "Real-World Data Engineering Scenario Designs"
 Cohesion: 0.06
@@ -73,8 +74,8 @@ Cohesion: 0.10
 Nodes (17): extract_test_cases(), get_exercise_modules(), Flattens the modules into a list of specific test cases to be parameterized., Dynamically discovers and yields all exercise modules in a given category folder, _all_de_architecture_modules(), _all_de_engineering_modules(), _all_mcq_modules(), Validate that every MCQ across Python Core, DE Core, SQL & Pandas, and Real-Worl (+9 more)
 
 ### Community 3 - "ExerciseManager"
-Cohesion: 0.08
-Nodes (26): ExerciseManager, Return a deterministic metadata catalog of all loaded exercises., Filter exercises using structured metadata (tags, levels, modes) plus full-text, build_quiz_sections(), _build_sub_topic_metadata(), estimate_section_height(), pack_sections_into_columns(), QuizApp (+18 more)
+Cohesion: 0.06
+Nodes (41): build_quiz_sections(), _build_sub_topic_metadata(), estimate_section_height(), pack_sections_into_columns(), QuizApp, Return display names and canonical ordering for sub-topics from ExerciseManager., Estimate relative vertical height of a category section in checkbox-row units., Group filtered exercises into ordered, self-contained category sections. (+33 more)
 
 ### Community 4 - "System Prompt — Multi-Stage Interview Exercise Generator"
 Cohesion: 0.15
@@ -116,19 +117,29 @@ Nodes (7): Data Schema (`user_logins`), MCQ Bank, Scenario 3: Platform Engagemen
 Cohesion: 0.25
 Nodes (7): Context, Core Tasks, Exercise Tracking List, System Prompt: Incrementally Adding Big O Notation & Explanations, Task 1: Streamlit UI Update (Run Once), Task 2: Update 5 Exercises per Session, Task 3: Test and Update Tracking
 
+### Community 119 - "Content Tracks (Pick the Matching Track per Exercise/Stage)"
+Cohesion: 0.09
+Nodes (20): 5-Phase Execution Lifecycle, Core Architecture: Manual Two-Gear `invoke_subagent` (`Model="inherit"`), Mandatory User Handoff Directives (Session & Model Gear-Shift Rules), Phase 0 — Pilot Gate (Prerequisite Before Bulk Rollout), Phase 1 — Programmatic Discovery & Balanced Root Tracker Generation, Phase 2 — Parallel Disjoint Subagent Rollout (`Neon (High)` via `Model="inherit"`), Phase 3 — Final Holistic QA Audit & Cleanup (Fresh Session on `Neon (XHigh)`), System Prompt — Universal Batch Exercise Updates & Subagent QA Orchestrator (+12 more)
+
 ## Knowledge Gaps
-- **96 isolated node(s):** `ButtonVariant`, `UiScaleSpec`, `Run appplication`, `Type into app's text area:`, `Automated Tests` (+91 more)
+- **111 isolated node(s):** `ButtonVariant`, `UiScaleSpec`, `Run appplication`, `Type into app's text area:`, `Automated Tests` (+106 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `_resolve_full_explanation()` connect `ExerciseManager` to `test_de_core.py`?**
+  _High betweenness centrality (0.021) - this node is a cross-community bridge._
+- **Why does `ExerciseManager` connect `test_quiz.py` to `ExerciseManager`?**
+  _High betweenness centrality (0.012) - this node is a cross-community bridge._
 - **What connects `ButtonVariant`, `UiScaleSpec`, `Run appplication` to the rest of the system?**
-  _96 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _111 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Real-World Data Engineering Scenario Designs` be split into smaller, more focused modules?**
   _Cohesion score 0.05714285714285714 - nodes in this community are weakly interconnected._
 - **Should `test_de_core.py` be split into smaller, more focused modules?**
   _Cohesion score 0.10344827586206896 - nodes in this community are weakly interconnected._
 - **Should `ExerciseManager` be split into smaller, more focused modules?**
-  _Cohesion score 0.07541478129713423 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06390977443609022 - nodes in this community are weakly interconnected._
+- **Should `Content Tracks (Pick the Matching Track per Exercise/Stage)` be split into smaller, more focused modules?**
+  _Cohesion score 0.09090909090909091 - nodes in this community are weakly interconnected._

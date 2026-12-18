@@ -75,7 +75,7 @@ def get_exercise():
                     {"label": "C", "text": str, "is_correct": bool},
                     {"label": "D", "text": str, "is_correct": bool},
                 ],
-                "explanation": str     # Shown on hover (❓ icon) — multi-sentence with real-world context
+                "explanation": str     # Shown in `?` popover — follow Track E in system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md (Why correct + A-D wrong-option bullets)
             },
             # ... more MCQs
         ],
@@ -91,6 +91,8 @@ def get_exercise():
                 "evaluation_criteria": [str],
                 "solution_code": str,
                 "solution_sql": str,
+                "full_explanation": str,      # Follow Track A in system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md
+                "full_explanation_sql": str,  # Follow Track B in system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md
                 "expected_output": pd.DataFrame({...}),
                 "big_o_explanation": str,
                 "follow_up_probes": [str]
@@ -112,6 +114,7 @@ def get_exercise():
 6. **Realistic follow-up probes**: Questions an interviewer would actually ask.
 7. **Data types must match**: If `solution_code` uses `pd.to_datetime()`, `expected_output` must too.
 8. **Use `"""\` (backslash after triple-quote)** for `solution_code` strings to avoid leading newlines.
+9. **Full Explanation Walkthroughs (Mandatory):** Every stage MUST include both `"full_explanation"` (Python, Track A) and `"full_explanation_sql"` (SQL, Track B), strictly following `system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md` (100% self-contained per stage, zero skipped lines, ending with `#### Putting It Together`).
 
 ---
 
@@ -119,10 +122,9 @@ def get_exercise():
 
 1. Each scenario should have **3–4 MCQs** mapped to specific stages.
 2. Exactly **4 options** per question, exactly **1 correct** answer.
-3. The `explanation` should be **3–5 sentences** covering:
-   - WHY the correct answer is right
-   - Real-world context (tools, companies, patterns)
-   - Common misconceptions
+3. The `explanation` MUST follow **Track E** in `system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md`:
+   - `**Why <X> is correct:**` (1–2 sentences with mechanism + real-world context)
+   - Concise 1-sentence bullet explaining why each of the 3 incorrect options is wrong (`- **<Label> — Wrong:** ...`).
 4. MCQs test **conceptual/architectural knowledge** that complements the coding stages:
    - Stage tests coding skill → MCQ tests understanding of the "why"
    - Example: Stage codes a cumulative sum → MCQ asks about star schema design

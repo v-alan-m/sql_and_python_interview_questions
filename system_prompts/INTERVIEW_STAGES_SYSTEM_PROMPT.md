@@ -48,7 +48,10 @@ Each exercise should have **3 to 5 stages** that progressively build toward the 
     "evaluation_criteria": [str], # What the interviewer evaluates
     "solution_code": str,         # Complete Python solution for this stage
     "solution_sql": str,          # Complete SQL query for this stage (for SQL/Pandas exercises)
+    "full_explanation": str,      # Granular line-by-line, token-by-token Python walkthrough + Putting It Together
+    "full_explanation_sql": str,  # Granular clause-by-clause, token-by-token SQL walkthrough (for SQL/Pandas exercises)
     "expected_output": pd.DataFrame({...}),  # Expected result
+    "big_o_explanation": str,     # Time & space complexity analysis for this stage
     "follow_up_probes": [str]     # Follow-up interview questions
 }
 ```
@@ -120,7 +123,8 @@ When updating the `.py` file:
 3. **Use `pd.DataFrame()`** for both `data` and `expected_output` in each stage. Ensure the column names and data shape exactly match the `result` variable returned by `solution_code`, as Pytest will run `pandas.testing.assert_frame_equal()` against them.
 4. **Datetime consistency**: If any stage's `solution_code` converts a column to datetime (e.g., `pd.to_datetime()`), the corresponding `expected_output` **must** also use `pd.to_datetime()` for that column — not plain strings. Likewise, if the `data` uses plain date strings and the solution doesn't convert them, keep `expected_output` as strings too. **All stages should be consistent** — if any stage converts dates, preferably use `pd.to_datetime()` in `expected_output` across all stages to avoid type mismatches during comparison.
 5. **Use `"""\` (backslash after triple-quote)** for `solution_code` strings to avoid leading newlines.
-6. **Verify** by running `python test_all_exercises.py` after each file update.
+6. **Full Explanation Walkthroughs (Mandatory):** Every stage MUST include `"full_explanation"` (and `"full_explanation_sql"` whenever `"solution_sql"` is present) strictly following `system_prompts/VIEW_FULL_EXPLANATION_SYSTEM_PROMPT.md` (Track A for Python, Track B for SQL — 100% self-contained per stage, every line anchored and broken down token-by-token, ending with `#### Putting It Together`).
+7. **Verify** by running `python test_all_exercises.py` after each file update.
 
 ---
 

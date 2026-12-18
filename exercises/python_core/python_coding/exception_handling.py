@@ -48,7 +48,10 @@ As a lead engineer, you should **never** place `return` statements inside a `fin
                      {"label": "C", "text": "Finally Block", "is_correct": True},
                      {"label": "D", "text": "A SyntaxError is raised.", "is_correct": False},
                  ],
-                 "explanation": "The finally block is guaranteed to execute right before the try/except statement completes. If a finally block contains a return statement, its return value takes strict precedence and will silently override any return values previously executed in the try or except blocks."
+                 "explanation": r"""**Why C is correct:** Python guarantees the `finally` suite runs before `fetch_data()` exits, and a `return` inside `finally` supersedes any pending return value from `try`, returning `"Finally Block"`.
+- **A — Wrong:** `"Try Block"` is evaluated as a pending return, but it is discarded when `finally` executes its own `return "Finally Block"`.
+- **B — Wrong:** No exception is raised inside `try`, so the `except Exception:` handler never runs.
+- **D — Wrong:** Placing `return` inside a `finally` block is syntactically valid Python (even though it is a discouraged anti-pattern in production)."""
              }
         ],
 
@@ -72,6 +75,47 @@ print(fetch_data())""",
                 "solution_code": 'result = "Finally Block"',
                 "expected_output": 'Finally Block',
                 "big_o_explanation": "O(1) - Exception handling and block transitions operate in constant time.",
+                "full_explanation": r"""#### 1. Function & `try`/`except`/`finally` Control Flow: `fetch_data`
+
+**`def fetch_data():`**
+- `def` — declares a function object.
+- `fetch_data` — function name taking zero parameters `()`; `:` opens the function body.
+
+**`try:`**
+- `try:` — begins the guarded execution block monitored for runtime exceptions.
+
+**`return "Try Block"`**
+- `return` — schedules `"Try Block"` as the function's pending return value and initiates exiting the `try` suite.
+- `"Try Block"` — string literal queued for return, **not** immediately delivered to the caller because a `finally` clause is attached to the same `try` statement.
+
+**`except Exception:`**
+- `except Exception:` — exception handler catching subclasses of `Exception`; completely skipped here because `return "Try Block"` raises no error.
+
+**`return "Except Block"`**
+- Unreachable statement in this run because control never enters the `except` clause.
+
+**`finally:`**
+- `finally:` — guaranteed cleanup clause that Python **always** runs before leaving the `try` statement, whether exiting normally, via `return`/`break`/`continue`, or via an unhandled exception.
+
+**`return "Finally Block"`**
+- `return "Finally Block"` — executes during the forced `finally` transition; per Python's language specification, a `return` inside `finally` replaces the pending `"Try Block"` return (and would even swallow an active exception) and immediately returns `"Finally Block"` to the caller.
+
+#### 2. Invocation & Output
+
+**`print(fetch_data())`**
+- `fetch_data()` — calls the function, which resolves to `"Finally Block"`.
+- `print(...)` — outputs `Finally Block` to standard output.
+
+#### Option-by-Option Breakdown
+
+- **A (`Try Block`) — Wrong:** Although `return "Try Block"` runs first, Python suspends function exit to execute `finally`, where `return "Finally Block"` overwrites the pending return value.
+- **B (`Except Block`) — Wrong:** Nothing inside `try:` raises an exception, so the `except Exception:` block is never entered.
+- **C (`Finally Block`) — Correct:** The `finally` block always runs prior to function exit, and its explicit `return` takes strict precedence over the earlier `return` in `try`.
+- **D (`A SyntaxError is raised.`) — Wrong:** Returning from `finally` is legal Python syntax (and only a linter/code-review anti-pattern, not a parser error).
+
+#### Putting It Together
+
+Calling `fetch_data()` enters `try:`, evaluates `return "Try Block"`, and pauses exit because a `finally:` block is registered on the frame. Control skips `except Exception:` (no error occurred) and jumps directly into `finally:`. Executing `return "Finally Block"` discards the pending `"Try Block"` result and returns `"Finally Block"` to `print(...)`, which outputs `Finally Block`.""",
                 "follow_up_probes": ["What happens if an exception is raised in the `try` block, but the `finally` block returns a value instead of re-raising it?", "Why is it considered an anti-pattern to return from a `finally` block?"]
             }
         ]

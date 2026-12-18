@@ -2,6 +2,18 @@ import streamlit as st
 import pandas as pd
 import duckdb
 
+
+def _resolve_full_explanation(ex: dict, active_stage: dict | None, mode: str) -> str | None:
+    """Return the active stage or exercise full-explanation markdown for the selected mode."""
+    if active_stage is not None:
+        if mode == "SQL" and "solution_sql" in active_stage:
+            return active_stage.get("full_explanation_sql")
+        return active_stage.get("full_explanation")
+    if mode == "SQL":
+        return ex.get("full_explanation_sql") or ex.get("full_explanation")
+    return ex.get("full_explanation") or ex.get("full_explanation_python")
+
+
 def render_exercise(ex, selected_key, selected_category):
     has_stages = "interview_stages" in ex
     stages = ex.get("interview_stages", [])
@@ -44,6 +56,7 @@ def render_exercise(ex, selected_key, selected_category):
         active_extra_tables = active_stage.get("extra_tables", ex.get("extra_tables", {}))
         active_table_name = active_stage.get("table_name", ex.get("table_name", "df"))
     else:
+        active_stage = None
         active_title = None
         active_scenario = ex["description"]
         active_data = ex["data"]
@@ -338,6 +351,7 @@ def render_exercise(ex, selected_key, selected_category):
         # Reference Solution / Deep Dive
         is_conceptual_mcq = ex.get("render_mode") == "mcq" and active_solution == "No solution available."
         expander_label = "Key Takeaways & Deep Dive" if is_conceptual_mcq else "View Reference Solution"
+        ref_mode = current_mode
         with st.expander(expander_label):
             if not is_conceptual_mcq:
                 if active_title:
@@ -345,12 +359,19 @@ def render_exercise(ex, selected_key, selected_category):
                     st.code(active_solution, language=lang)
                 else:
                     mode_choice = st.selectbox("Solution for:", ex.get('allowed_modes', ["SQL", "Python"]))
+                    ref_mode = mode_choice
                     sol_key = f"solution_{mode_choice.lower()}"
                     st.code(ex.get(sol_key, "Solution not yet added."), language='python' if mode_choice == "Python" else "sql")
 
             if 'deep_dive' in ex:
                 st.markdown("#### The 'Why' behind this logic")
                 st.success(ex['deep_dive'])
+
+        # Full Explanation (token-by-token code walkthrough or structured MCQ breakdown)
+        active_full_explanation = _resolve_full_explanation(ex, active_stage, ref_mode)
+        if active_full_explanation:
+            with st.expander("View Full Explanation"):
+                st.markdown(active_full_explanation)
 
         # Evaluation Criteria (stage only)
         if active_evaluation:

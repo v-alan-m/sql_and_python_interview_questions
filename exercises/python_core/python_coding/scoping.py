@@ -39,7 +39,10 @@ This makes the variable accessible and mutable across any scope within that modu
                      {"label": "C", "text": "It can only be used within the main module of a Python program.", "is_correct": False},
                      {"label": "D", "text": "It is used to convert a local variable into a global one after a function has completed.", "is_correct": False},
                  ],
-                 "explanation": "Variables created inside a function are local by default. The `global` keyword acts as a declaration, telling Python not to create a local variable but instead to map all assignments directly to the module-level variable of that name."
+                 "explanation": r"""**Why A is correct:** Inside a function, assigning to a name creates a local variable by default, so declaring `global x` redirects all reads and assignments for `x` to the module's global namespace, making it accessible and mutable across scopes in that module.
+- **B — Wrong:** `global` enables—rather than restricts—re-binding module-level variables from inside a function body.
+- **C — Wrong:** `global` works inside functions in any Python module (whether imported or `__main__`), always binding to that defining module's global namespace.
+- **D — Wrong:** `global` is a compile-time parser directive that must appear *before* assignment inside the function body, not a post-execution conversion of a local variable."""
              }
         ],
 
@@ -53,6 +56,25 @@ This makes the variable accessible and mutable across any scope within that modu
                 "hide_data": True,
                 "evaluation_criteria": ["Understanding of Python's LEGB scope resolution rule", "Appropriate use-cases and anti-patterns regarding global variables"],
                 "solution_code": 'result = "It allows you to define a variable as global within a function, meaning it can be accessed from any scope."',
+                "full_explanation": r"""#### 1. Stage Spec & Workload Breakdown
+- **Scenario:** Understand how Python's **LEGB** name-resolution model interacts with variable assignment inside functions, and what role the `global` keyword plays.
+- **Question focus:** Identify the exact scoping effect of declaring `global <name>` inside a Python function body.
+- **Key distinction:** Reading a module-level variable inside a function requires *no* keyword, whereas **rebinding (assigning)** a module-level variable from inside a function requires `global` to prevent Python from creating a shadowing local variable.
+
+#### 2. Core Mechanism
+- **LEGB resolution order:** When Python evaluates a bare variable name, it resolves scopes inside-out: **L**ocal (current function frame) -> **E**nclosing (outer nested functions) -> **G**lobal (current module's `__dict__`) -> **B**uilt-in (`builtins` module).
+- **Compile-time local binding rule:** During bytecode compilation of a `def` block, Python scans the entire function body for assignment targets (`x = ...`, `x += 1`, `for x in ...`, `import x`). Any assigned name is statically compiled as a **Local** slot (`LOAD_FAST` / `STORE_FAST`). That is why assigning `x = x + 1` inside a function without `global x` raises `UnboundLocalError`, even if a module-level `x` exists.
+- **What `global x` changes:** Placing `global x` in a function instructs the compiler to emit `LOAD_GLOBAL` and `STORE_GLOBAL` bytecodes for `x` instead of local slots. Even if `x` did not previously exist at module level, assigning to `x` inside that function creates `x` in the module's global namespace so any other function or code in that module can read or update it.
+- **Scope boundary (`global` vs. `nonlocal`):** `global` always targets the **defining module's** namespace (not cross-module process-wide globals and not an outer enclosing function—that requires `nonlocal`).
+
+#### 3. Option-by-Option Breakdown
+- **Option A — Correct:** Declaring `global var` inside a function binds `var` directly to the module's global namespace—creating it globally if absent and allowing rebinding—so other functions and module-level scopes can access that variable.
+- **Option B — Incorrect:** `global` explicitly permits a function to mutate module-level bindings rather than sandboxing or blocking outside modifications.
+- **Option C — Incorrect:** Every `.py` module has its own global namespace; `global` works identically inside imported helper modules and inside `__main__`.
+- **Option D — Incorrect:** `global` is parsed at function compile time and must precede any use or assignment of that name in the function body; it never retroactively promotes a local variable after the function returns.
+
+#### Putting It Together
+Python compiles any variable assigned inside a function as strictly local unless instructed otherwise. Adding `global <name>` switches the compiler to read and write the module-level namespace directly (Option A)—letting a function define or mutate a module-global variable visible across scopes—though in production Python, passing explicit parameters and returning values (or encapsulating state in a class) is strongly preferred over mutable globals.""",
                 "expected_output": 'It allows you to define a variable as global within a function, meaning it can be accessed from any scope.',
                 "big_o_explanation": "O(1) - Namespace lookup and variable binding are constant time operations.",
                 "follow_up_probes": ["What is the difference between `global` and `nonlocal`?", "Why is using global variables considered a bad practice in large codebases?"]
